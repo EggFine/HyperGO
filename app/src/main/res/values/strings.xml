@@ -842,7 +842,7 @@
     <string name="custom_installer_package_name_hint">The original source is used if no app is chosen</string>
     <string name="skip_splash_ads">Hide splash ads</string>
     <string name="clean_up_search_and_recommendation_ads">Hide search and recommendation ads</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">Includes trending terms, search suggestions, Me page promos and banners</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">Hides trending searches, suggestions, profile banners and app recommendations during APK downloads from the browser</string>
     <string name="block_update_pop_ups_and_auto">Hide update pop-ups and auto-update cards</string>
     <string name="hide_app_security_check">Hide the app security check</string>
     <string name="hide_app_security_check_summary">Removes it from the Me page and settings</string>

@@ -842,7 +842,7 @@
     <string name="custom_installer_package_name_hint">Ohne Auswahl gilt die ursprüngliche Quelle</string>
     <string name="skip_splash_ads">Werbung beim App-Start ausblenden</string>
     <string name="clean_up_search_and_recommendation_ads">Werbung in Suche und Empfehlungen ausblenden</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">Umfasst Trendbegriffe, Suchvorschläge, Werbung auf der Seite „Ich“ und Banner</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">Blendet Suchtrends, Vorschläge, Profilbanner und App-Empfehlungen beim APK-Download im Browser aus</string>
     <string name="block_update_pop_ups_and_auto">Update-Pop-ups und Auto-Update-Karten ausblenden</string>
     <string name="hide_app_security_check">App-Sicherheitsprüfung ausblenden</string>
     <string name="hide_app_security_check_summary">Entfernt sie von der Seite „Ich“ und aus den Einstellungen</string>

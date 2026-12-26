@@ -842,7 +842,7 @@
     <string name="custom_installer_package_name_hint">不选则使用原本的来源</string>
     <string name="skip_splash_ads">隐藏开屏广告</string>
     <string name="clean_up_search_and_recommendation_ads">隐藏搜索和推荐广告</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">包括热词、搜索推荐、「我的」页推广和横幅</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">包括搜索热词、推荐卡片、「我的」页推广、横幅和浏览器下载 APK 时的应用推荐</string>
     <string name="block_update_pop_ups_and_auto">隐藏更新弹窗和自动更新卡片</string>
     <string name="hide_app_security_check">隐藏应用安全检测</string>
     <string name="hide_app_security_check_summary">从「我的」页和设置中移除</string>

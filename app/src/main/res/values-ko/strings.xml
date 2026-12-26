@@ -842,7 +842,7 @@
     <string name="custom_installer_package_name_hint">앱을 선택하지 않으면 원래 출처를 사용</string>
     <string name="skip_splash_ads">시작 화면 광고 숨기기</string>
     <string name="clean_up_search_and_recommendation_ads">검색 및 추천 광고 숨기기</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">인기 검색어, 검색 추천, 마이 페이지 홍보, 배너가 포함됩니다</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">인기 검색어, 검색 추천, 프로필 배너와 브라우저에서 APK를 다운로드할 때 표시되는 앱 추천을 숨깁니다</string>
     <string name="block_update_pop_ups_and_auto">업데이트 팝업 및 자동 업데이트 카드 숨기기</string>
     <string name="hide_app_security_check">앱 보안 검사 숨기기</string>
     <string name="hide_app_security_check_summary">마이 페이지와 설정에서 제거합니다</string>

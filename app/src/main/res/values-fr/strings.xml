@@ -842,7 +842,7 @@
     <string name="custom_installer_package_name_hint">Sans sélection, la source d’origine est utilisée</string>
     <string name="skip_splash_ads">Masquer les publicités à l’ouverture</string>
     <string name="clean_up_search_and_recommendation_ads">Masquer publicités de recherche et suggestions</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">Y compris les tendances, les suggestions de recherche, les promotions de la page Moi et les bannières</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">Masque les tendances, les suggestions, les bannières et les recommandations lors du téléchargement d’un APK depuis le navigateur</string>
     <string name="block_update_pop_ups_and_auto">Masquer les pop-ups et cartes de mise à jour</string>
     <string name="hide_app_security_check">Masquer le contrôle de sécurité des applis</string>
     <string name="hide_app_security_check_summary">N’apparaît plus sur la page Moi ni dans les paramètres</string>

@@ -112,7 +112,7 @@
     <string name="search_kw_pkg_offline">hors ligne connexion sans réseau installation rapide ignorer vérification reseau verification simulé</string>
     <string name="search_kw_pkg_spoof_source">source installation falsifier installateur boutique</string>
     <string name="search_kw_mkt_splash">boutique applis applications app store market publicité pub démarrage lancement publicite demarrage Ignorer Suppression pubs</string>
-    <string name="search_kw_mkt_ads">boutique applis applications app store tendances recherche page moi promotion flux carte recommandation bannière publicité pub banniere publicite Filtrer recommandations Suppression pubs</string>
+    <string name="search_kw_mkt_ads">boutique applis applications app store tendances recherche page moi promotion flux carte recommandation bannière publicité pub banniere publicite Filtrer recommandations Suppression pubs navigateur téléchargement APK recommandations</string>
     <string name="search_kw_mkt_upd_dialog">boutique mise à jour popup pop-up nocturne recommandée recommandee Bloquer</string>
     <string name="search_kw_mkt_hide_sec">page moi contrôle sécurité supprimer carte controle securite</string>
     <string name="search_kw_mkt_bg_monitor">boutique applis arrière-plan surveillance installation désinstallation écoute packagemonitor confidentialité arriere-plan desinstallation ecoute confidentialite Ne plus surveiller installations désinstallations</string>

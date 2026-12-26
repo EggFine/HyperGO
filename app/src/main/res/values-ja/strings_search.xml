@@ -112,7 +112,7 @@
     <string name="search_kw_pkg_offline">オフライン ネットワークなし 高速 インストール オンライン確認 スキップ 偽装 オフライン偽装による高速インストール</string>
     <string name="search_kw_pkg_spoof_source">インストール元 偽装 インストーラー アプリストア 提供元</string>
     <string name="search_kw_mkt_splash">アプリストア getapps market スプラッシュ 起動 広告 スプラッシュ広告 スキップ</string>
-    <string name="search_kw_mkt_ads">アプリストア getapps 急上昇 検索 マイページ 宣伝 フィード おすすめ カード バナー 広告 除去</string>
+    <string name="search_kw_mkt_ads">アプリストア getapps 急上昇 検索 マイページ 宣伝 フィード おすすめ カード バナー 広告 除去 ブラウザ APK ダウンロード おすすめ</string>
     <string name="search_kw_mkt_upd_dialog">ストア 更新 アップデート ポップアップ 夜間 おすすめ 自動更新 ブロック</string>
     <string name="search_kw_mkt_hide_sec">マイページ セキュリティチェック カード 削除 非表示</string>
     <string name="search_kw_mkt_bg_monitor">アプリストア バックグラウンド 監視 インストール アンインストール packagemonitor プライバシー 停止</string>

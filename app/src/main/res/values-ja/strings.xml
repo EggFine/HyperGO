@@ -842,7 +842,7 @@
     <string name="custom_installer_package_name_hint">アプリを選択しない場合は、元のインストール元を使用</string>
     <string name="skip_splash_ads">起動時の広告を非表示</string>
     <string name="clean_up_search_and_recommendation_ads">検索とおすすめの広告を非表示</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">急上昇ワード、検索候補、マイページの宣伝、バナーなどを非表示にします</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">急上昇ワード、検索候補、マイページの広告、バナー、ブラウザからの APK ダウンロード時のおすすめを非表示にします</string>
     <string name="block_update_pop_ups_and_auto">更新ポップアップと自動更新カードを非表示</string>
     <string name="hide_app_security_check">アプリのセキュリティチェックを非表示</string>
     <string name="hide_app_security_check_summary">マイページと設定に表示しません</string>

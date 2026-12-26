@@ -842,7 +842,7 @@
     <string name="custom_installer_package_name_hint">يُستخدم المصدر الأصلي إذا لم تختر تطبيقًا</string>
     <string name="skip_splash_ads">إخفاء إعلانات البداية</string>
     <string name="clean_up_search_and_recommendation_ads">إخفاء إعلانات البحث والاقتراحات</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">تشمل الكلمات الرائجة واقتراحات البحث وترويجات صفحة «حسابي» واللافتات الإعلانية</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">يشمل عمليات البحث الرائجة والاقتراحات واللافتات وتوصيات التطبيقات عند تنزيل ملفات APK من المتصفح</string>
     <string name="block_update_pop_ups_and_auto">إخفاء نوافذ التحديث وبطاقات التحديث التلقائي</string>
     <string name="hide_app_security_check">إخفاء فحص أمان التطبيقات</string>
     <string name="hide_app_security_check_summary">يزيله من صفحة «حسابي» ومن الإعدادات</string>

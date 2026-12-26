@@ -112,7 +112,7 @@
     <string name="search_kw_pkg_offline">无网 离线 极速安装 跳过联网检查 伪装无网极速安装</string>
     <string name="search_kw_pkg_spoof_source">安装来源 伪装来源 应用商店来源</string>
     <string name="search_kw_mkt_splash">应用商店 market 开屏广告 启动广告 小米应用商店 跳过开屏广告 去广告</string>
-    <string name="search_kw_mkt_ads">应用商店 搜索热词 我的页推广 信息流 推荐卡片 横幅广告 小米应用商店 净化搜索 去广告</string>
+    <string name="search_kw_mkt_ads">应用商店 搜索热词 我的页推广 信息流 推荐卡片 横幅广告 小米应用商店 净化搜索 去广告 浏览器下载 APK 下载页 底部推荐</string>
     <string name="search_kw_mkt_upd_dialog">商店更新弹窗 夜间升级 推荐更新 小米应用商店 屏蔽更新弹窗</string>
     <string name="search_kw_mkt_hide_sec">我的页 安全检测 卡片移除 小米应用商店</string>
     <string name="search_kw_mkt_bg_monitor">应用商店 后台监控 安装监听 卸载监听 packagemonitor 隐私 小米应用商店 禁止后台监控应用安装卸载</string>

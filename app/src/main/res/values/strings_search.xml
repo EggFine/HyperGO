@@ -112,7 +112,7 @@
     <string name="search_kw_pkg_offline">offline no network fast install skip online check faking</string>
     <string name="search_kw_pkg_spoof_source">install source spoof installer app store source</string>
     <string name="search_kw_mkt_splash">app store market splash ads startup ads Skip Remove</string>
-    <string name="search_kw_mkt_ads">app store trending search me page promo feed recommendation cards banner ads Clean up Remove</string>
+    <string name="search_kw_mkt_ads">app store trending search me page promo feed recommendation cards banner ads Clean up Remove browser APK download recommendations</string>
     <string name="search_kw_mkt_upd_dialog">store update popup night update recommended update Block</string>
     <string name="search_kw_mkt_hide_sec">me page security check remove card</string>
     <string name="search_kw_mkt_bg_monitor">app store background monitor install uninstall listener packagemonitor privacy Stop install/uninstall monitoring</string>
