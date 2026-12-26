@@ -32,12 +32,14 @@ import com.eggfine.hypergo.hook.rules.ecosystem.VoiceTriggerHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.CorePatchAndInstallStrategy
 import com.eggfine.hypergo.hook.rules.framework.DisplaySecurityAndPerfStrategy
 import com.eggfine.hypergo.hook.rules.framework.FreeformWindowStrategy
+import com.eggfine.hypergo.hook.rules.framework.LightLaunchStrategy
 import com.eggfine.hypergo.hook.rules.framework.PowerKeeperHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.SettingsWirelessAdbHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureBarLiftStrategy
 import com.eggfine.hypergo.hook.rules.gesture.SmallScreenStrategy
+import com.eggfine.hypergo.hook.rules.gesture.FlymeGestureStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeRecentsHookStrategy
 import com.eggfine.hypergo.hook.rules.island.MiuiNotificationFocusStrategy
@@ -116,6 +118,7 @@ class HyperGoModuleEntry : XposedModule() {
     private val readyPackages = ArrayList<Array<Any?>>()
 
     private val configStore by lazy { HookConfigStore(this) }
+    private val statusBarGestures = StatusBarGestureStrategy()
 
     private val router = HookRouter(
         strategies = listOf(
@@ -136,7 +139,7 @@ class HyperGoModuleEntry : XposedModule() {
             NotificationMaxNumberStrategy(),
             NotificationLinesStrategy(),
             FusedIconStrategy(),
-            StatusBarGestureStrategy(),
+            statusBarGestures,
             RegionSamplingStrategy(),
             DynamicIslandAndToastStrategy(),
             // Android 17 Live Updates, Dynamic Island 4.0, Notif/CC & Lockscreen Flashlight
@@ -158,9 +161,10 @@ class HyperGoModuleEntry : XposedModule() {
             HyperPhoneRelayHookStrategy(),
             XiaomiMisConnectStrategy(),
             // SystemUI Gesture, Navigation & Home Recents (+ Zero-DEX Native Bridge)
-            GestureAndNavHookStrategy(),
+            GestureAndNavHookStrategy(statusBarGestures::performMBack),
             GestureBarLiftStrategy(),
             SmallScreenStrategy(),
+            FlymeGestureStrategy(),
             HomeRecentsHookStrategy(),
             HomeNativeConfigBridgeStrategy(),
             // HyperAI Open (AICR, AiService, ContentCatcher, VoiceAssist) & Ecosystem
@@ -202,6 +206,7 @@ class HyperGoModuleEntry : XposedModule() {
             CorePatchAndInstallStrategy(),
             DisplaySecurityAndPerfStrategy(),
             FreeformWindowStrategy(),
+            LightLaunchStrategy(),
             WirelessAdbKeepAliveStrategy(),
             PowerKeeperHookStrategy(),
             SystemImeOptimizationStrategy(),

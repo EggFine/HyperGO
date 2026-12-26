@@ -31,6 +31,10 @@ fun HyperGoBottomSheet(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    if (LocalFlymeControls.current) {
+        FlymeSheet(show, title, onDismiss, content = content)
+        return
+    }
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             OverlayBottomSheet(

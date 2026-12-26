@@ -25,6 +25,7 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.MBackAction
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -53,7 +54,9 @@ import kotlin.math.roundToInt
  *   `setDisplaySize(Point)`, `updateConfiguration$3()`
  * - `RecentTasksController` & `RecentTasksController$IRecentTasksImpl`: `getRecentTasks(int, int, int)`
  */
-class GestureAndNavHookStrategy : HookStrategy {
+class GestureAndNavHookStrategy(
+    private val performMBack: (XposedModule, Context, MBackAction) -> Unit
+) : HookStrategy {
     override val id: String = "systemui_gesture_and_nav"
     override val targetPackage: String = "com.android.systemui"
 
@@ -85,16 +88,27 @@ class GestureAndNavHookStrategy : HookStrategy {
             "com.android.systemui.navigationbar.HomeHandleVisibilityController"
         )
 
-        installNavigationHandleHooks(module, classLoader, config, handles)
+        val mBack = MBackController(module, config, performMBack)
+        mBack.install(classLoader, handles)
+        installNavigationHandleHooks(module, classLoader, config, handles, mBack)
         installHomeHandleVisibilityHooks(module, homeHandleVisCtrlCls, config, handles)
         installCustomNavBarHeightHooks(module, classLoader, config, handles)
         installFreeformBottomBarHooks(module, classLoader, config, handles)
         installEdgeBackAndPredictiveHooks(module, classLoader, config, handles)
         installHiddenRecentsHooks(module, classLoader, config, handles)
 
-        config.addOnSystemChangeListener {
+        fun refresh() {
             mainHandler.post {
+                mBack.sync()
                 applyLiveGestureNavChanges(homeHandleVisCtrlCls, config)
+            }
+        }
+        config.addOnSystemChangeListener { refresh() }
+        var active = config.moduleEnabled
+        config.addOnChangeListener {
+            if (active != config.moduleEnabled) {
+                active = config.moduleEnabled
+                refresh()
             }
         }
 
@@ -105,7 +119,8 @@ class GestureAndNavHookStrategy : HookStrategy {
         module: XposedModule,
         classLoader: ClassLoader,
         config: HookConfigStore,
-        handles: MutableList<XposedInterface.HookHandle>
+        handles: MutableList<XposedInterface.HookHandle>,
+        mBack: MBackController
     ) {
         val cls = ReflectHelper.loadClassOrNull(
             classLoader,
@@ -113,6 +128,11 @@ class GestureAndNavHookStrategy : HookStrategy {
             module
         ) ?: return
 
+        ReflectHelper.findMethodExactOrR8(cls, "onDetachedFromWindow")?.takeIf { it.declaringClass == cls }?.let { m ->
+            ReflectHelper.hookAfter(module, "${id}_mback_detach", m) { chain, _ ->
+                (chain.thisObject as? View)?.let(mBack::onDetached)
+            }?.let { handles.add(it) }
+        }
         ReflectHelper.findMethodExactOrR8(cls, "onDraw", Canvas::class.java)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_pill_draw", m) { chain ->
                 val nav = config.system.gestureNav
@@ -120,11 +140,12 @@ class GestureAndNavHookStrategy : HookStrategy {
                 if (view != null) {
                     synchronized(navHandles) { navHandles.add(view) }
                 }
-                if (config.moduleEnabled && nav.hideGestureBar) {
+                if (config.moduleEnabled && nav.gestureBarHidden) {
                     return@hookSafe null
                 }
                 val paint = if (view != null) ReflectHelper.getFieldValue<Paint>(view, "mPaint") else null
                 if (config.moduleEnabled && view != null && paint != null) {
+                    if (nav.mBackEnabled && mBack.draw(view, chain.getArg(0) as Canvas, paint)) return@hookSafe null
                     val useCustomColor = nav.customGestureBarColorEnabled
                     val useCustomAlpha = nav.customGestureBarSize && nav.gestureBarAlpha < 0.995f
                     if (useCustomColor || useCustomAlpha) {
@@ -175,7 +196,7 @@ class GestureAndNavHookStrategy : HookStrategy {
         )?.let { m ->
             ReflectHelper.hookAfter(module, "${id}_pill_geom", m) { chain, _ ->
                 val nav = config.system.gestureNav
-                if (!config.moduleEnabled || !nav.customGestureBarSize || nav.hideGestureBar) return@hookAfter
+                if (!config.moduleEnabled || nav.mBackEnabled || !nav.customGestureBarSize || nav.hideGestureBar) return@hookAfter
                 val handle = chain.thisObject ?: return@hookAfter
                 val rect = ReflectHelper.getFieldValue<RectF>(handle, "mLastPillRect") ?: return@hookAfter
                 if (rect.isEmpty) return@hookAfter
@@ -198,9 +219,11 @@ class GestureAndNavHookStrategy : HookStrategy {
                 if (view != null) {
                     synchronized(navHandles) { navHandles.add(view) }
                 }
-                if (config.moduleEnabled && config.system.gestureNav.hideGestureBar) {
+                if (config.moduleEnabled && config.system.gestureNav.gestureBarHidden) {
                     chain.proceed(arrayOf(0f))
                 } else {
+                    if (view != null && config.system.gestureNav.mBackEnabled && (chain.getArg(0) as? Float ?: 1f) <= .1f)
+                        mBack.onDetached(view)
                     chain.proceed()
                 }
             }?.let { handles.add(it) }
@@ -214,7 +237,7 @@ class GestureAndNavHookStrategy : HookStrategy {
             Long::class.javaPrimitiveType!!
         )?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_pill_long_press", m) { chain ->
-                if (config.moduleEnabled && config.system.gestureNav.hideGestureBar) {
+                if (config.moduleEnabled && (config.system.gestureNav.hideGestureBar || config.system.gestureNav.mBackEnabled)) {
                     null
                 } else {
                     chain.proceed()
@@ -236,7 +259,7 @@ class GestureAndNavHookStrategy : HookStrategy {
                 Float::class.javaPrimitiveType!!
             )?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_handle_alpha", m) { chain ->
-                    if (config.moduleEnabled && config.system.gestureNav.hideGestureBar) {
+                    if (config.moduleEnabled && config.system.gestureNav.gestureBarHidden) {
                         chain.proceed(arrayOf(0f))
                     } else {
                         chain.proceed()
@@ -267,7 +290,10 @@ class GestureAndNavHookStrategy : HookStrategy {
                 synchronized(navBars) { navBars.add(navBar) }
                 val lp = result as? WindowManager.LayoutParams ?: return@hookAfter
                 if (!config.moduleEnabled) return@hookAfter
-                val heightDp = config.system.gestureNav.customNavBarHeightDp
+                val nav = config.system.gestureNav
+                val heightDp = if (nav.mBackEnabled && nav.customNavBarHeightDp == 0 &&
+                    ReflectHelper.getFieldValue<Int>(navBar, "mNavBarMode") == 2 && chain.getArg(0) in listOf(0, 2)
+                ) 25 else nav.customNavBarHeightDp
                 if (heightDp !in 8..48) return@hookAfter
                 if (lp.gravity != Gravity.BOTTOM || lp.width != ViewGroup.LayoutParams.MATCH_PARENT || lp.height <= 0) {
                     return@hookAfter
@@ -769,7 +795,7 @@ class GestureAndNavHookStrategy : HookStrategy {
 
         val handlesList = synchronized(navHandles) { navHandles.toList() }
         for (view in handlesList) {
-            if (config.moduleEnabled && config.system.gestureNav.hideGestureBar) {
+            if (config.moduleEnabled && config.system.gestureNav.gestureBarHidden) {
                 view.alpha = 0f
             }
             ReflectHelper.invokeMethod(view, "computePillGeometry", true)

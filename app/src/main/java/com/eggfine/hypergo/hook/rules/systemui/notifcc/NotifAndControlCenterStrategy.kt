@@ -1276,8 +1276,8 @@ private object SharedPluginControlCenterInstaller {
         val container = superVolTv.parent as? ViewGroup ?: return
 
         val show = config.moduleEnabled && config.system.notifCc.ccShowBrightnessAndVolumePct
-        if (!show || superVolTv.visibility == View.VISIBLE) {
-            container.findViewWithTag<View>(TAG_VOL_COL_PCT)?.visibility = View.GONE
+        if (!show) {
+            (container.findViewWithTag<View>(TAG_VOL_COL_PCT) as? VolumeBadge)?.disable()
             return
         }
 
@@ -1305,21 +1305,13 @@ private object SharedPluginControlCenterInstaller {
                 .coerceIn(0, 100)
         }
 
-        val topMarginPx = (superVolTv.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin
-            ?: dpToPx(container.context, 12f)
-        val badge = ensureOverlayBadge(container, TAG_VOL_COL_PCT, 12f)
-        (badge.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            if (lp.topMargin != topMarginPx) {
-                lp.topMargin = topMarginPx
-                badge.layoutParams = lp
+        val badge = container.findViewWithTag<VolumeBadge>(TAG_VOL_COL_PCT)
+            ?: VolumeBadge(container.context, superVolTv).also {
+                it.tag = TAG_VOL_COL_PCT
+                container.addView(it, FrameLayout.LayoutParams(0, 0))
             }
-        }
-        val label = "$pct%"
-        if (badge.text.toString() != label) {
-            badge.text = label
-        }
-        badge.setTextColor(resolveSliderBadgeColor(container.context, visualRatio, muted))
-        badge.visibility = View.VISIBLE
+        badge.bind("$pct%", visualRatio, muted, ReflectHelper.invokeMethod(col, "getIcon") as? View,
+            ReflectHelper.invokeMethod(col, "isExpanded") == true)
     }
 
     private fun refreshTileSpans(configChanged: Boolean = false) {

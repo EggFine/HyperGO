@@ -21,7 +21,9 @@ import android.os.Looper
 import android.view.Display
 import android.view.MotionEvent
 import android.view.SurfaceControl
+import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.animation.PathInterpolator
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
@@ -37,7 +39,7 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
- * One-handed mode as a small screen in a lower corner, instead of moving the screen down.
+ * One-handed mode as a small screen in a lower corner or a full-width reachability surface.
  *
  * It builds on the one-handed mode of the system, which already moves everything but the navigation bar as
  * one surface. Touches follow that surface, whether it is moved or made smaller. The state, the animation and the
@@ -81,7 +83,9 @@ class SmallScreenStrategy : HookStrategy {
     private var cornerRadius = 0f
 
     private val config: OneHandedConfig get() = store.system.oneHanded
-    private val isOn: Boolean get() = store.moduleEnabled && config.enabled
+    private val fly get() = store.system.flymeForButtons
+    private val isOn: Boolean get() = store.moduleEnabled && (config.enabled || fly.hover)
+    @Volatile private var hovering = false
 
     override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
 
@@ -99,6 +103,10 @@ class SmallScreenStrategy : HookStrategy {
         val controllerCls = cls("OneHandedController") ?: return handles
         val helperCls = cls("OneHandedSurfaceTransactionHelper") ?: return handles
         val organizerCls = cls("OneHandedDisplayAreaOrganizer") ?: return handles
+        GestureBars.toggleHover = {
+            val orientation = controller?.let(::contextOf)?.resources?.configuration?.orientation
+            if (isOn && fly.hover && orientation == Configuration.ORIENTATION_PORTRAIT) onSwipeDown(false)
+        }
 
         fun replace(owner: Class<*>, name: String, count: Int, action: (XposedInterface.Chain) -> Any?) {
             val method = ReflectHelper.findMethodByNameOrR8(owner, name, count)
@@ -118,17 +126,32 @@ class SmallScreenStrategy : HookStrategy {
 
         cls("OneHandedSettingsUtil")?.let { settings ->
             replace(settings, "getSettingsOneHandedModeEnabled", 2) { chain -> if (isOn) true else chain.proceed() }
-            replace(settings, "getSettingsTapsAppToExit", 2) { chain -> if (isOn) !this.config.keepOnSwitch else chain.proceed() }
+            replace(settings, "getSettingsTapsAppToExit", 2) { chain -> if (isOn) fly.hover || !this.config.keepOnSwitch else chain.proceed() }
         }
 
         replace(controllerCls, "startOneHanded", 0) { chain ->
             if (isOn && progress == 0f) chooseSide()
             chain.proceed()
         }
+        cls("OneHandedAnimationController")?.let { animations ->
+            ReflectHelper.findMethodByNameOrR8(animations, "getAnimator", 5)?.let { method ->
+                ReflectHelper.hookAfter(module, "${id}_spring", method) { _, result ->
+                    if (hovering && target > 0f) (result as? ValueAnimator)?.setInterpolator(::hoverFraction)
+                }?.let(handles::add)
+            }
+        }
         replace(organizerCls, "scheduleOffset", 2) { chain ->
             val y = chain.getArg(1) as? Int ?: 0
-            if (y > 0) prepare(chain.thisObject, y)
-            chain.proceed()
+            val organizer = chain.thisObject
+            if (y > 0) prepare(organizer, y)
+            if (!hovering || target <= 0f) return@replace chain.proceed()
+            val duration = ReflectHelper.getFieldValue<Int>(organizer, "mEnterExitAnimationDurationMs")
+            if (duration != null) ReflectHelper.setFieldValue(organizer, "mEnterExitAnimationDurationMs", fly.duration)
+            try {
+                if (y > 0) chain.proceed(arrayOf(chain.getArg(0), target.roundToInt())) else chain.proceed()
+            } finally {
+                if (duration != null) ReflectHelper.setFieldValue(organizer, "mEnterExitAnimationDurationMs", duration)
+            }
         }
         replace(organizerCls, "resetWindowsOffset", 0) { chain ->
             if (target > 0f) restore(chain.thisObject)
@@ -177,6 +200,13 @@ class SmallScreenStrategy : HookStrategy {
             }
         }
         config.addOnSystemChangeListener { mainHandler.post { sync() } }
+        var active = config.moduleEnabled
+        config.addOnChangeListener {
+            if (active != config.moduleEnabled) {
+                active = config.moduleEnabled
+                mainHandler.post { sync() }
+            }
+        }
         return handles
     }
 
@@ -186,9 +216,13 @@ class SmallScreenStrategy : HookStrategy {
     private fun sync() {
         val controller = controller ?: return
         val enabled = isOn
+        if (!enabled) stopTracking()
         runCatching { GestureTouches.listen(id, classLoader, if (enabled) ::onTouch else null) }
             .onFailure { HookLogger.error(module, "gesture_monitor_failed", "id=$id", it) }
-        val keep = enabled && config.keepOnSwitch
+        if (progress > 0 && (!enabled || hovering != fly.hover)) {
+            onShellThread { ReflectHelper.invokeMethod(controller, "stopOneHanded", EVENT_GESTURE_OUT) }
+        }
+        val keep = enabled && !fly.hover && config.keepOnSwitch
         if (enabled != appliedEnabled) {
             appliedEnabled = enabled
             onShellThread {
@@ -238,7 +272,9 @@ class SmallScreenStrategy : HookStrategy {
         ReflectHelper.getFieldValue<Rect>(organizer, "mDefaultDisplayBounds")?.let { screen = Rect(it) }
         val context = ReflectHelper.getFieldValue<Context>(organizer, "mContext")
         cornerRadius = context?.display?.getRoundedCorner(0)?.radius?.toFloat() ?: 0f
-        target = offset.toFloat()
+        hovering = fly.hover && !screen.isEmpty
+        target = if (hovering) (screen.height() * fly.drop / 100f).roundToInt().toFloat() else offset.toFloat()
+        GestureBars.oneHanded = true
     }
 
     private fun place(transaction: SurfaceControl.Transaction, surface: SurfaceControl, at: Float) {
@@ -254,10 +290,11 @@ class SmallScreenStrategy : HookStrategy {
         }
     }
 
-    private fun scaleAt(at: Float): Float = 1f - (1f - config.scale / 100f) * at
+    private fun scaleAt(at: Float): Float = if (hovering) 1f else 1f - (1f - config.scale / 100f) * at
 
     /** Where the small screen is; it always touches its corner, apart from the margin. */
     private fun placeAt(at: Float): RectF {
+        if (hovering) return RectF(0f, target * at, screen.width().toFloat(), screen.height() + target * at)
         val scale = scaleAt(at)
         val width = screen.width() * scale
         val height = screen.height() * scale
@@ -274,12 +311,15 @@ class SmallScreenStrategy : HookStrategy {
         transaction.apply()
         target = 0f
         progress = 0f
+        hovering = false
+        GestureBars.oneHanded = false
+        outsideX = Float.NaN
         mainHandler.post(::moveBars)
     }
 
     /** The bar is not part of the surface, but it belongs to the screen that is used. */
     private fun moveBars() {
-        val at = progress
+        val at = if (hovering) 0f else progress
         for (bar in GestureBars.views) {
             if (at == 0f || screen.isEmpty) {
                 if (bar.scaleX != 1f || bar.translationX != 0f) {
@@ -307,23 +347,68 @@ class SmallScreenStrategy : HookStrategy {
 
     private var startX = 0f
     private var startY = Float.NaN
+    private var velocity: VelocityTracker? = null
+    private var reachedBar = false
+
+    private fun stopTracking() {
+        velocity?.recycle()
+        velocity = null
+        reachedBar = false
+        startY = Float.NaN
+    }
 
     /** Swiping down on the gesture bar: the half of the screen decides about the corner. */
     private fun onTouch(event: MotionEvent) {
+        if (!store.system.flyme.hover && fly.hover) return
         val bar = GestureBars.current ?: return
         val context = bar.context
         val density = context.resources.displayMetrics.density
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                stopTracking()
                 val isPortrait = context.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
                 startX = event.rawX
-                startY = if (isPortrait && bar.isShown && event.fromBottom(context) <= START_DP * density) event.rawY else Float.NaN
+                val bottom = event.fromBottom(context)
+                val bounds = context.getSystemService(android.view.WindowManager::class.java)?.maximumWindowMetrics?.bounds ?: return
+                val width = bounds.width()
+                val outsideCorner = !fly.corners || minOf(startX, width - startX) > fly.cornerSize * density
+                if (!isPortrait || !bar.isShown || bar.alpha <= .1f || !outsideCorner) return
+                if (fly.hover) {
+                    val height = bounds.height()
+                    val barHeight = bar.height / density
+                    if (hoverStart(startX / density, event.rawY / density, width / density, height / density, barHeight)) {
+                        startY = event.rawY
+                        velocity = VelocityTracker.obtain().apply { addMovement(event) }
+                    }
+                } else if (bottom in 0f..START_DP * density) startY = event.rawY
             }
 
             MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (!startY.isNaN()) {
                 val down = event.rawY - startY
                 val across = abs(event.rawX - startX)
-                if (down >= SWIPE_DP * density && down > across && event.fromBottom(context) <= END_DP * density) {
+                val slop = ViewConfiguration.get(context).scaledTouchSlop
+                if (fly.hover) {
+                    val tracker = velocity ?: return
+                    tracker.addMovement(event)
+                    if (event.downTime == GestureBars.heldSince || down < -slop || across > maxOf(slop * 2f, down * 1.732051f)) {
+                        stopTracking()
+                        return
+                    }
+                    if (down > slop && event.fromBottom(context) <= bar.height) reachedBar = true
+                    if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        tracker.computeCurrentVelocity(1000)
+                        if (hoverEnd(across, down, event.eventTime - event.downTime, tracker.yVelocity / 1000f, reachedBar)) {
+                            if (fly.haptics) bar.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+                            onSwipeDown(isRight = false)
+                        }
+                        stopTracking()
+                    }
+                    return
+                }
+                if (event.downTime == GestureBars.heldSince || across > 18f * density || -down > slop) {
+                    startY = Float.NaN
+                } else if (down > maxOf(SWIPE_DP * density, slop.toFloat()) && down > across &&
+                    event.fromBottom(context) <= END_DP * density) {
                     startY = Float.NaN
                     onSwipeDown(isRight = startX > bar.rootView.width / 2f)
                 } else if (down < -SWIPE_DP * density || event.actionMasked == MotionEvent.ACTION_UP) {
@@ -331,7 +416,7 @@ class SmallScreenStrategy : HookStrategy {
                 }
             }
 
-            MotionEvent.ACTION_CANCEL -> startY = Float.NaN
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> stopTracking()
         }
     }
 
@@ -345,7 +430,7 @@ class SmallScreenStrategy : HookStrategy {
                     ReflectHelper.invokeMethod(controller, "startOneHanded")
                 }
 
-                config.side == OneHandedConfig.SIDE_FOLLOW && side != wanted -> changeSide(wanted)
+                !hovering && config.side == OneHandedConfig.SIDE_FOLLOW && side != wanted -> changeSide(wanted)
                 else -> ReflectHelper.invokeMethod(controller, "stopOneHanded", EVENT_GESTURE_OUT)
             }
         }
@@ -387,11 +472,16 @@ class SmallScreenStrategy : HookStrategy {
             MotionEvent.ACTION_DOWN -> {
                 val density = contextOf(controller ?: return)?.resources?.displayMetrics?.density ?: 1f
                 val isOutside = !placeAt(progress).contains(event.x, event.y) && event.y < screen.height() - START_DP * density
-                outsideX = if (isOutside) event.x else Float.NaN
+                val tapToReturn = hovering && fly.returnOnTap && event.y < screen.height() - START_DP * density
+                outsideX = if (isOutside || tapToReturn) event.x else Float.NaN
                 outsideY = event.y
                 if (!isOutside) ReflectHelper.invokeMethod(timeout, "resetTimer")
             }
 
+            MotionEvent.ACTION_MOVE -> if (!outsideX.isNaN()) {
+                val ctx = contextOf(controller ?: return) ?: return
+                if (hypot(event.x - outsideX, event.y - outsideY) > ViewConfiguration.get(ctx).scaledTouchSlop) outsideX = Float.NaN
+            }
             MotionEvent.ACTION_UP -> {
                 val density = contextOf(controller ?: return)?.resources?.displayMetrics?.density ?: 1f
                 val isTap = !outsideX.isNaN() && hypot(event.x - outsideX, event.y - outsideY) < TAP_DP * density
@@ -400,7 +490,7 @@ class SmallScreenStrategy : HookStrategy {
                 else ReflectHelper.invokeMethod(timeout, "resetTimer")
             }
 
-            MotionEvent.ACTION_CANCEL -> outsideX = Float.NaN
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> outsideX = Float.NaN
         }
     }
 

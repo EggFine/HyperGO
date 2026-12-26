@@ -1,0 +1,139 @@
+package com.eggfine.hypergo.ui.screens.modules
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.alive.AliveCatalog
+import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.hook.core.flymeSetEnabled
+import com.eggfine.hypergo.hook.core.withFlymeSet
+import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.designsystem.*
+
+@Composable
+internal fun FlymeDirectory(
+    config: SystemModulesConfig, contentPadding: PaddingValues, modifier: Modifier,
+    onOpen: (HyperGoSubPage) -> Unit, onUpdate: UpdateSystem
+) {
+    val f = config.flyme
+    val mBack = config.gestureNav.mBackEnabled
+    val count = listOf(mBack, f.hover, f.index, f.corners, f.light).count { it }
+    HyperGoPageList(contentPadding, modifier) {
+        item("fly_tribute") { FlymeTributeCard() }
+        item("fly_all") {
+            FlymeGroup {
+                FlymeToggle(stringResource(R.string.fly_all), stringResource(R.string.fly_enabled_count, count),
+                    checked = config.flymeSetEnabled) { enabled -> onUpdate { it.withFlymeSet(enabled) } }
+            }
+        }
+        item("navigation") {
+            FlymeSection(stringResource(R.string.fly_group_nav))
+            Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MainTile(HyperGoSubPage.FLYME_MBACK, mBack, Modifier.fillMaxWidth(), onOpen)
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MainTile(HyperGoSubPage.FLYME_HOVER, f.hover, Modifier.weight(1f).fillMaxHeight(), onOpen)
+                    MainTile(HyperGoSubPage.FLYME_INDEX, f.index, Modifier.weight(1f).fillMaxHeight(), onOpen)
+                }
+            }
+        }
+        item("windows") {
+            FlymeSection(stringResource(R.string.fly_group_app))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MainTile(HyperGoSubPage.FLYME_CORNER, f.corners, Modifier.weight(1f).fillMaxHeight(), onOpen)
+                MainTile(HyperGoSubPage.FLYME_LIGHT, f.light, Modifier.weight(1f).fillMaxHeight(), onOpen)
+            }
+        }
+        item("alive") {
+            FlymeGroup { AliveEntry(onOpen) }
+        }
+        item("appearance") {
+            FlymeGroup {
+                Destination(HyperGoSubPage.FLYME_WINDOWS, R.drawable.flyme_ic_options, 0xFF008CFF, onOpen)
+                Destination(HyperGoSubPage.FLYME_STYLE, R.drawable.flyme_mz_theme, 0xFF00AFA6, onOpen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainTile(page: HyperGoSubPage, enabled: Boolean, modifier: Modifier, open: (HyperGoSubPage) -> Unit) {
+    val colors = LocalHyperGoColors.current
+    val name = stringResource(page.titleRes)
+    val wide = page == HyperGoSubPage.FLYME_MBACK
+    val shape = RoundedCornerShape(10.dp)
+    val tile = modifier.clip(shape).background(colors.cardSurface)
+        .hyperGoSearchHighlight(LocalHighlightedItemTitle.current == name)
+        .clickable(role = Role.Button) { open(page) }
+    val label: @Composable () -> Unit = {
+        Text(name, color = colors.primaryText, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium,
+            maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(if (enabled) R.string.state_on else R.string.state_off),
+            color = if (enabled) colors.accent else colors.secondaryText,
+            fontSize = 12.sp, lineHeight = 17.sp)
+    }
+    if (wide) {
+        Row(tile.heightIn(min = 90.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { label() }
+            FlymeDiagram(page, Modifier.weight(1.15f).height(84.dp))
+        }
+    } else {
+        Column(tile.padding(horizontal = 8.dp).padding(top = 15.dp, bottom = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            FlymeDiagram(page, Modifier.fillMaxWidth().height(108.dp))
+            Spacer(Modifier.height(9.dp))
+            Text(name, color = colors.primaryText, fontSize = 14.sp, lineHeight = 18.sp,
+                fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Spacer(Modifier.weight(1f, fill = false))
+            Text(stringResource(if (enabled) R.string.state_on else R.string.state_off),
+                Modifier.padding(top = 3.dp), color = if (enabled) colors.accent else colors.secondaryText,
+                fontSize = 12.sp, lineHeight = 16.sp)
+        }
+    }
+}
+
+/** Three wallpapers drawn by their own code next to the name. */
+@Composable
+private fun AliveEntry(open: (HyperGoSubPage) -> Unit) {
+    val colors = LocalHyperGoColors.current
+    val name = stringResource(HyperGoSubPage.FLYME_ALIVE.titleRes)
+    Row(Modifier.fillMaxWidth().hyperGoSearchHighlight(LocalHighlightedItemTitle.current == name)
+        .clickable(role = Role.Button) { open(HyperGoSubPage.FLYME_ALIVE) }.padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(name, color = colors.primaryText, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.alive_summary), color = colors.secondaryText, fontSize = 14.sp, lineHeight = 20.sp)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (id in listOf("cosmic_1", "phoenix_3", "bubble_4")) AliveStill(AliveCatalog.find(id), 42.dp)
+        }
+    }
+}
+
+@Composable
+private fun Destination(page: HyperGoSubPage, @DrawableRes icon: Int, tint: Long, open: (HyperGoSubPage) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open(page) }.padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Icon(painterResource(icon), null, Modifier.size(24.dp), tint = Color(tint))
+        Text(stringResource(page.titleRes), Modifier.weight(1f), color = LocalHyperGoColors.current.primaryText,
+            fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
+        FlymeArrow()
+    }
+}

@@ -1,0 +1,108 @@
+package com.eggfine.hypergo.hook.rules.gesture
+
+import com.eggfine.hypergo.data.MapPreferences
+import com.eggfine.hypergo.data.collectValues
+import com.eggfine.hypergo.hook.core.GestureNavConfig
+import com.eggfine.hypergo.hook.core.MBackAction
+import com.eggfine.hypergo.hook.core.SystemPrefKeys
+import com.eggfine.hypergo.hook.rules.gesture.MBackGesture.Trigger
+import org.junit.Assert.*
+import org.junit.Test
+
+class MBackGestureTest {
+    private fun down() = MBackGesture().apply { down(100f, 450f, 1000L, 400, 10) }
+
+    @Test fun shortContactOnlyFiresOnUp() {
+        val press = down()
+        press.move(106f, 458f)
+        assertNull(press.hold(1399))
+        assertEquals(Trigger.TAP, press.up(99f, 448f, 1399))
+        assertNull(press.hold(1500))
+        assertNull(press.up(99f, 448f, 1510))
+    }
+
+    @Test fun heldContactFiresOnceEvenIfUpIsDelayed() {
+        val press = down()
+        assertEquals(Trigger.HOLD, press.hold(1400))
+        assertNull(press.hold(2000))
+        assertNull(press.up(100f, 450f, 2400))
+        assertFalse(press.waiting)
+        assertEquals(Trigger.HOLD, down().up(100f, 450f, 1400))
+    }
+
+    @Test fun swipesCannotComeBackAndBecomeTaps() {
+        for ((x, y) in listOf(100f to 439f, 111f to 450f, 89f to 450f, 100f to 461f, 108f to 458f)) {
+            val press = down()
+            press.move(x, y)
+            press.move(100f, 450f)
+            assertNull(press.hold(1500))
+            assertNull(press.up(100f, 450f, 1700))
+            assertNull(down().up(x, y, 1070))
+        }
+    }
+
+    @Test fun cancelledContactCannotFireAndNextContactUsesItsOwnDeadline() {
+        val press = down()
+        press.cancel()
+        assertNull(press.hold(1900))
+        assertNull(press.up(100f, 450f, 2000))
+        press.down(120f, 460f, 2200, 800, 12)
+        assertEquals(3000L, press.deadline)
+        assertNull(press.hold(2600))
+        assertEquals(Trigger.TAP, press.up(120f, 460f, 2900))
+    }
+
+    @Test fun shapeFitsShortEdgeSmallWindowsAndLargeScreens() {
+        assertEquals(240f, MBackPill.width(3f, 1080f), .01f)
+        assertEquals(240f, MBackPill.width(3f, 2424f), .01f)
+        assertEquals(80f, MBackPill.width(1f, 1200f), .01f)
+        assertEquals(64f, MBackPill.width(1f, 64f), .01f)
+        assertEquals(300, GestureNavConfig(mBackHold = MBackAction.HOME).mBackTimeout)
+        assertEquals(500, GestureNavConfig().mBackTimeout)
+        assertEquals(620, GestureNavConfig(mBackHoldMs = 620).mBackTimeout)
+        for (h in 8..48) {
+            val center = MBackPill.centerY(h.toFloat(), 1f)
+            val radius = MBackPill.HEIGHT_DP * .5f
+            assertTrue(center - radius >= 0 && center + radius <= h)
+        }
+    }
+
+    @Test fun unrelatedGestureSettingsAreRestoredWhenDisabled() {
+        val base = GestureNavConfig(hideGestureBar = true, gestureBarBounce = true, customGestureBarSize = true)
+        val on = base.copy(mBackEnabled = true)
+        assertFalse(on.gestureBarHidden)
+        assertTrue(on.isAnyActive())
+        assertTrue(on.copy(mBackEnabled = false).gestureBarHidden)
+        assertEquals(base, on.copy(mBackEnabled = false))
+    }
+
+    @Test fun olderBackupsAndUnknownActionsUseSafeDefaults() {
+        for (sp in listOf(emptyMap(), mapOf(SystemPrefKeys.NAV_MBACK_TAP to "unknown", SystemPrefKeys.NAV_MBACK_HOLD to "old"))) {
+            val nav = GestureNavConfig.fromPreferences(MapPreferences(sp))
+            assertFalse(nav.mBackEnabled)
+            assertEquals(MBackAction.BACK, nav.mBackTap)
+            assertEquals(MBackAction.ASSISTANT, nav.mBackHold)
+        }
+    }
+
+    @Test fun assignmentsAreIndependentAndMayBeIdenticalOrDisabled() {
+        for (tap in MBackAction.entries) for (hold in MBackAction.entries) {
+            val nav = GestureNavConfig(mBackEnabled = true, mBackTap = tap, mBackHold = hold, mBackHaptics = false)
+            val prefs = collectValues(nav::writeTo)
+            assertEquals(nav, GestureNavConfig.fromPreferences(MapPreferences(prefs)))
+        }
+    }
+
+    @Test fun restrictedActionsAndExplicitNoneStayDisabled() {
+        assertFalse(MBackAction.NONE.allowed(0, 0))
+        assertFalse(MBackAction.HOME.allowed(0x00200000, 0))
+        assertTrue(MBackAction.BACK.allowed(0x00200000, 0))
+        assertFalse(MBackAction.BACK.allowed(0x00400000, 0))
+        assertFalse(MBackAction.RECENTS.allowed(0x01000000, 0))
+        assertFalse(MBackAction.ASSISTANT.allowed(0x02000000, 0))
+        assertFalse(MBackAction.CONTROL_CENTER.allowed(0, 1))
+        assertTrue(MBackAction.NOTIFICATIONS.allowed(0, 1))
+        assertFalse(MBackAction.NOTIFICATIONS.allowed(0, 4))
+        assertFalse(MBackAction.CONTROL_CENTER.allowed(0x00010000, 0))
+    }
+}

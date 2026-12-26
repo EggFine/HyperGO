@@ -56,6 +56,7 @@ enum class HomeCategory(
         )
     ),
     NOTIF_CONTROL_CENTER(HyperGoSubPage.NOTIF_CONTROL_CENTER, R.string.category_notifications_summary),
+    FLYME(HyperGoSubPage.FLYME, R.string.category_flyme_summary),
     AI_DEVICES(
         HyperGoSubPage.AI_DEVICES,
         R.string.category_ai_devices_summary,
@@ -120,6 +121,9 @@ enum class HomeCategory(
     companion object {
         /** Pages inside a category. It takes more than one tap to get to them from the home page. */
         val innerPages: Set<HyperGoSubPage> = entries.flatMap { it.subPages }.toSet()
+
+        /** Moving Flyme to the feature grid must keep existing page pins and recent visits valid. */
+        val shortcutPages = innerPages + HyperGoSubPage.FLYME
 
         /** Every page that has settings of the module. */
         val settingPages: Set<HyperGoSubPage> = innerPages + entries.filter { it.subPages.isEmpty() }.map { it.page }

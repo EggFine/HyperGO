@@ -82,7 +82,7 @@ fun HyperGoPageList(
 
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val keepInView = pinned != null && windowHeight >= MIN_WINDOW_HEIGHT_FOR_PINNING
-    val top = contentPadding.calculateTopPadding()
+    val top = contentPadding.calculateTopPadding() + if (LocalFlymeControls.current) 16.dp else 6.dp
 
     CompositionLocalProvider(LocalHighlightTracker provides tracker) {
         Column(Modifier.fillMaxSize()) {
@@ -90,7 +90,7 @@ fun HyperGoPageList(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = top + 6.dp, bottom = 6.dp)
+                        .padding(top = top, bottom = 6.dp)
                 ) {
                     pinned()
                 }
@@ -101,7 +101,7 @@ fun HyperGoPageList(
                     .weight(1f)
                     .onGloballyPositioned { list = it },
                 contentPadding = PaddingValues(
-                    top = if (keepInView) 0.dp else top + 6.dp,
+                    top = if (keepInView) 0.dp else top,
                     bottom = contentPadding.calculateBottomPadding() + 24.dp
                 )
             ) {

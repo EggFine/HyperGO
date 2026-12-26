@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -116,6 +117,7 @@ fun FeaturesScreen(
                             pair.forEach { category ->
                                 CategoryTile(
                                     category = category,
+                                    wide = pair.size == 1,
                                     activeCount = state.activeCount(category),
                                     statusBar = state.statusBar,
                                     modifier = Modifier
@@ -165,15 +167,13 @@ fun FeaturesScreen(
 @Composable
 private fun CategoryTile(
     category: HomeCategory,
+    wide: Boolean,
     activeCount: Int,
     statusBar: StatusBarConfig,
     modifier: Modifier,
     onClick: () -> Unit
 ) {
-    val content: @Composable () -> Unit = {
-        category.picture?.invoke(statusBar)
-        // Both names of a row end on the same line, whatever their length.
-        Spacer(Modifier.height(10.dp))
+    val label: @Composable () -> Unit = {
         Text(
             text = stringResource(category.page.titleRes),
             fontSize = MiuixTheme.textStyles.body1.fontSize,
@@ -189,6 +189,28 @@ private fun CategoryTile(
                 fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                 color = MiuixTheme.colorScheme.primary
             )
+        } else if (wide) {
+            Text(
+                text = stringResource(category.summaryRes),
+                style = MiuixTheme.textStyles.footnote1,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+            )
+        }
+    }
+    val content: @Composable () -> Unit = {
+        if (wide) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(4.dp)) { label() }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) { category.picture?.invoke(statusBar) }
+            }
+        } else {
+            category.picture?.invoke(statusBar)
+            Spacer(Modifier.height(10.dp))
+            label()
         }
     }
     val margin = PaddingValues(14.dp)

@@ -1,0 +1,246 @@
+package com.eggfine.hypergo.hook.rules.gesture
+
+import com.eggfine.hypergo.data.MapPreferences
+import com.eggfine.hypergo.data.collectValues
+import com.eggfine.hypergo.hook.core.*
+import com.eggfine.hypergo.hook.rules.framework.lightScene
+import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import org.junit.Assert.*
+import org.junit.Test
+
+class FlymeSuiteTest {
+    private val active = FlymeConfig(corners = true, index = true, light = true, hover = true)
+
+    @Test fun launcherMayRedirectCancelledDownButNotReplayAnAlreadyFinishedTap() {
+        val input = CompletedTouch()
+        assertTrue(input.accept(-1, 500, false))
+        assertTrue(input.accept(-1, 500, false)) // CANCEL, followed by the replacement DOWN
+        assertTrue(input.accept(-1, 500, false))
+        assertTrue(input.accept(-1, 500, true))
+        assertFalse(input.accept(-1, 500, false))
+        assertFalse(input.accept(-1, 500, true))
+        assertTrue(input.accept(2, 500, false))
+        assertTrue(input.accept(-1, 501, true))
+    }
+
+    @Test fun cornerIgnoresOnlyTheImmediateLauncherCancel() {
+        val claim = CornerClaim()
+        assertFalse(claim.consumesClose("homekey", 100))
+        claim.mark(100)
+        assertTrue(claim.consumesClose("homekey", 120))
+        assertFalse(claim.consumesClose("homekey", 121))
+        claim.mark(300)
+        assertFalse(claim.consumesClose("recentapps", 305))
+        claim.mark(400)
+        assertFalse(claim.consumesClose(null, 414))
+        claim.mark(500)
+        assertFalse(claim.consumesClose("homekey", 710))
+        claim.mark(800)
+        claim.clear()
+        assertFalse(claim.consumesClose("homekey", 810))
+    }
+
+    @Test fun mBackCanOpenTheMenusWithoutEnablingEdgeRecognition() {
+        val cfg = SystemModulesConfig(gestureNav = GestureNavConfig(
+            mBackEnabled = true, mBackTap = MBackAction.CORNER, mBackHold = MBackAction.INDEX))
+        assertFalse(cfg.flyme.panels)
+        assertTrue(cfg.flymeForButtons.corners && cfg.flymeForButtons.index)
+        assertFalse(cfg.flymeForButtons.hover)
+        assertFalse(cfg.withFlymeSet(false).flymeForButtons.any)
+    }
+
+    @Test fun masterTogglePreservesPersonalSettingsAndPreviousOneHandedMode() {
+        val base = SystemModulesConfig(
+            flyme = FlymeConfig(leftApps = "com.chat,com.maps", indexSide = 2, drop = 53),
+            gestureNav = GestureNavConfig(mBackTap = MBackAction.SCREENSHOT),
+            oneHanded = OneHandedConfig(enabled = true, scale = 60)
+        )
+        assertFalse(base.flymeSetEnabled)
+        val enabled = base.withFlymeSet(true)
+        assertTrue(enabled.flymeSetEnabled)
+        assertEquals(MBackAction.SCREENSHOT, enabled.gestureNav.mBackTap)
+        assertEquals(53, enabled.flyme.drop)
+        assertEquals(base, enabled.withFlymeSet(false))
+    }
+
+    @Test fun onlyInwardDiagonalStrokeClaimsBottomCorners() {
+        val e = FlymeEdge()
+        fun start(x: Float = 8f) = e.begin(x, 792f, 390f, 800f, active) { error("corners must not query home") }
+        assertFalse(start(195f))
+        assertTrue(start())
+        assertNull(e.move(8f, 760f))
+        assertNull(e.move(98f, 690f))
+        assertTrue(start())
+        assertNull(e.move(40f, 792f))
+        assertTrue(start())
+        assertNull(e.move(25f, 777f))
+        assertEquals(FlymeEdge.Kind.CORNER, e.move(45f, 750f))
+        assertNull(e.move(35f, 750f))
+        assertTrue(start(388f))
+        assertTrue(e.right)
+        assertEquals(FlymeEdge.Kind.CORNER, e.move(344f, 746f))
+    }
+
+    @Test fun indexIsVerticalHomeOnlyAndRespectsSideAndCancel() {
+        val e = FlymeEdge()
+        fun start(x: Float, home: Boolean) = e.begin(x, 332f, 380f, 860f, active.copy(indexSide = 1)) { home }
+        assertFalse(start(365f, true))
+        assertFalse(start(5f, false))
+        assertTrue(start(5f, true))
+        assertNull(e.move(44f, 333f))
+        assertNull(e.move(6f, 440f))
+        assertTrue(start(5f, true))
+        assertEquals(FlymeEdge.Kind.INDEX, e.move(8f, 360f))
+        assertTrue(start(7f, true))
+        e.cancel()
+        assertNull(e.move(8f, 289f))
+    }
+
+    @Test fun indexListFollowsTheFingerAndStaysOnTheScreen() {
+        val phone = IndexGrid(400f, 890f, 50f, true, 12, 400f)
+        assertEquals(330f, phone.top, 0f)
+        assertEquals(66f, phone.column, 0f)
+        assertEquals(108f, phone.row, 0f)
+        assertEquals(3, phone.shown)
+        assertEquals(0f, phone.hidden, 0f)
+        for (height in listOf(320f, 414f, 602f, 890f)) for (size in listOf(32f, 50f, 60f)) for (count in listOf(1, 5, 6, 27)) for (right in listOf(true, false)) {
+            for (step in 0..20) {
+                val g = IndexGrid(360f, height, size, right, count, height * step / 20)
+                assertTrue(g.top >= 0f)
+                assertTrue(g.listBottom <= height - IndexGrid.FOOT + .01f || g.top == 0f)
+                assertEquals((count + 4) / 5, g.lines)
+                for (i in 0 until count) {
+                    val p = g.icon(i, size)
+                    val scroll = (p.y - g.listBottom + g.row / 2).coerceIn(0f, g.hidden)
+                    assertEquals(i, g.at(p.x, p.y - scroll, scroll))
+                    assertTrue(p.x in 4f..356f)
+                }
+            }
+        }
+        // The first column lies next to the letters.
+        assertTrue(phone.icon(0, 50f).x > phone.icon(4, 50f).x)
+        assertEquals(-1, phone.at(399f, phone.listTop + 5f, 0f))
+        assertEquals(-1, phone.at(300f, phone.listTop - 5f, 0f))
+    }
+
+    @Test fun flymeReachabilityNeedsAStrokeIntoTheBarAndNeverTakesAnMBackTap() {
+        assertTrue(hoverStart(180f, 751f, 360f, 840f, 25f))
+        assertFalse(hoverStart(180f, 819f, 360f, 840f, 25f))
+        assertFalse(hoverStart(50f, 750f, 360f, 840f, 25f))
+        assertFalse(hoverStart(220f, 688f, 360f, 840f, 25f))
+        assertTrue(hoverEnd(0f, 44f, 600, .1f, true))
+        assertFalse(hoverEnd(2f, 70f, 601, 1f, true))
+        assertFalse(hoverEnd(0f, 44f, 300, -.45f, true))
+        assertFalse(hoverEnd(95f, 44f, 300, 1f, true))
+        assertFalse(hoverEnd(0f, 44f, 300, 1f, false))
+        assertEquals(0f, hoverFraction(0f), 0f)
+        assertEquals(1f, hoverFraction(1f), 0f)
+        for (t in 1..99) assertTrue(hoverFraction(t / 100f) in 0f..1.01f)
+    }
+
+    @Test fun cornerShelvesMirrorAndStayInBounds() {
+        for ((w, h) in listOf(320f to 600f, 411f to 888f, 890f to 390f)) {
+            for (count in 1..7) {
+                val left = cornerPoints(w, h, 44f, count, false)
+                val right = cornerPoints(w, h, 44f, count, true)
+                left.forEachIndexed { i, p ->
+                    assertEquals(w, p.x + right[i].x, .01f)
+                    assertEquals(p.y, right[i].y, .01f)
+                    assertTrue(p.x in 22f..w - 22f)
+                    assertTrue(p.y in 22f..h - 22f)
+                }
+                // Slot zero is at the side. The last slot ("more") sits nearest the bottom.
+                assertTrue(left.zipWithNext().all { (a, b) -> a.x < b.x && a.y < b.y })
+                val radius = if (w > h) 277f else 242f
+                for (p in left) assertEquals(radius, kotlin.math.hypot(p.x, h - p.y), .01f)
+            }
+        }
+    }
+
+    @Test fun selectionUsesTheActualArcWithInnerAndOuterDeadZones() {
+        for (right in listOf(true, false)) {
+            val points = cornerPoints(400f, 890f, 44f, 7, right)
+            points.forEachIndexed { i, p ->
+                assertEquals(i, cornerSelection(400f, 890f, p.x, p.y, right, points, 44f, 8f))
+            }
+            assertEquals(-1, cornerSelection(400f, 890f, 200f, 880f, right, points, 44f, 8f))
+            assertEquals(-1, cornerSelection(400f, 890f, 200f, 550f, right, points, 44f, 8f))
+        }
+    }
+
+    @Test fun crossAppRoutingUsesSpecificityThenLatestRule() {
+        val f = active.copy(rules = listOf(
+            WindowRule("chat", "browser", WindowScene.LINK, WindowChoice.FREE),
+            WindowRule("", "browser", WindowScene.LINK, WindowChoice.SYSTEM),
+            WindowRule("chat", "", WindowScene.ANY, WindowChoice.SYSTEM)
+        ))
+        assertEquals(WindowChoice.FREE, f.choose("chat", "browser", WindowScene.LINK))
+        assertEquals(WindowChoice.SYSTEM, f.choose("mail", "browser", WindowScene.LINK))
+        assertEquals(WindowChoice.SYSTEM, f.choose("chat", "mail", WindowScene.SHARE))
+        assertEquals(WindowChoice.LIGHT, f.choose("mail", "chat", WindowScene.SHARE))
+        assertEquals(WindowChoice.SYSTEM, f.choose("mail", "chat", WindowScene.OTHER))
+        val later = f.copy(rules = f.rules + WindowRule("mail", "", WindowScene.LINK, WindowChoice.FREE))
+        assertEquals(WindowChoice.FREE, later.choose("mail", "browser", WindowScene.LINK))
+        assertEquals(WindowChoice.SYSTEM, f.copy(light = false).choose("chat", "browser", WindowScene.LINK))
+    }
+
+    @Test fun ordinaryLaunchersAndProtectedDialogsDoNotBecomeWindows() {
+        assertNull(lightScene("android.intent.action.MAIN", null, "app"))
+        assertNull(lightScene("android.intent.action.CHOOSER", null, "android"))
+        assertNull(lightScene("android.settings.MANAGE_OVERLAY_PERMISSION", null, "com.android.settings"))
+        assertEquals(WindowScene.SETTINGS, lightScene("android.settings.WIFI_SETTINGS", null, "com.android.settings"))
+        assertEquals(WindowScene.LINK, lightScene("android.intent.action.VIEW", "https", "browser"))
+        assertEquals(WindowScene.TEXT, lightScene("android.intent.action.PROCESS_TEXT", null, "translate"))
+        assertEquals(WindowScene.SHARE, lightScene("android.intent.action.SEND_MULTIPLE", null, "messenger"))
+        assertEquals(WindowChoice.SYSTEM, active.choose("chat", "chat", WindowScene.LINK))
+        assertEquals(WindowChoice.SYSTEM, active.choose("chat", "com.android.permissioncontroller", WindowScene.SHARE))
+    }
+
+    @Test fun preferenceRoundtripRetainsEmptyScenesAndMirrorsOnlyEmptyRightList() {
+        val legacy = FlymeConfig.fromPreferences(MapPreferences(emptyMap()))
+        assertFalse(legacy.any)
+        val custom = active.copy(leftApps = "app.b,app.a", favorites = "app.maps", scenes = emptySet(),
+            rules = listOf(WindowRule("chat", "browser", WindowScene.LINK, WindowChoice.FREE)),
+            windowScale = 65, edgeWidth = 12, iconSize = 48, dim = 83, duration = 290, accent = 0xCE3B81)
+        val saved = FlymeConfig.fromPreferences(MapPreferences(collectValues(custom::writeTo)))
+        assertEquals(custom, saved)
+        assertEquals(listOf("app.b", "app.a"), saved.apps(true))
+        assertEquals(listOf("other"), saved.copy(rightApps = "other").apps(true))
+        assertEquals(WindowChoice.SYSTEM, saved.choose("mail", "browser", WindowScene.LINK))
+    }
+
+    @Test fun badRulesDoNotBecomeCatchAllAndSliderImportsAreBounded() {
+        val f = FlymeConfig.fromPreferences(MapPreferences(mapOf(
+            "fly_rules" to "bad\n||ANY|FREE\nchat|browser|NONE|SYSTEM\n|||xx\na.*|to|LINK|LIGHT",
+            "fly_drop" to 200, "fly_index_width" to -3, "fly_corner_size" to 500,
+            "fly_left" to "a,b,c,b,d,e,f,g", "fly_duration" to 0
+        )))
+        assertTrue(f.rules.isEmpty())
+        assertEquals(60, f.drop)
+        assertEquals(8, f.edgeWidth)
+        assertEquals(84, f.cornerSize)
+        assertEquals(120, f.duration)
+        assertEquals("a,b,c,d,e,f", f.leftApps)
+        val both = f.copy(favorites = "one,two")
+        assertEquals("one,two", both.pinned(true))
+        assertEquals("three", both.copy(rightFavorites = "three").pinned(true))
+        assertEquals("one,two", both.copy(rightFavorites = "three").pinned(false))
+    }
+
+    @Test fun pageSharingPreservesAllOptionsWithoutTouchingOtherSettings() {
+        val before = ConfigSnapshot()
+        val custom = active.copy(indexSide = 1, cornerSide = 2, leftApps = "chat", rightApps = "shop",
+            favorites = "music", rightFavorites = "gallery", drop = 39, returnOnTap = false, holdForWindow = false, windowTools = false,
+            windowScale = 67, scenes = emptySet(), rules = listOf(WindowRule("a","b",WindowScene.TEXT,WindowChoice.SYSTEM)),
+            dismissOutside = false, duration = 360, iconSize = 39, dim = 75, accent = 0x414212, haptics = false,
+            cornerSize = 59, edgeWidth = 21, cornerDistance = 64, indexIconSize = 47, speed = 136,
+            backdrop = 0x233445, roundness = 54)
+        val target = before.copy(system = before.system.copy(flyme = custom,
+            gestureNav = GestureNavConfig(mBackEnabled = true, mBackTap = MBackAction.RECENTS)))
+        val entries = SettingCatalog.shareEntries.filter { it.isOnPage(HyperGoSubPage.FLYME) }
+        assertEquals(target, entries.fold(before) { s, row -> row.copyInto(s, target) })
+        assertEquals(before, entries.fold(target) { s, row -> row.restoredToDefault(s) })
+    }
+}

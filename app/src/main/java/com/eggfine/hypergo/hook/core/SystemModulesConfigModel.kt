@@ -218,6 +218,12 @@ object SystemPrefKeys {
 
     // === Gesture, Navigation & Recents (com.android.systemui + system + com.miui.home) ===
     const val NAV_HIDE_GESTURE_BAR = "nav_hide_gesture_bar"
+    const val NAV_MBACK = "nav_mback"
+    const val NAV_MBACK_TAP = "nav_mback_tap"
+    const val NAV_MBACK_HOLD = "nav_mback_hold"
+    const val NAV_MBACK_HAPTICS = "nav_mback_haptics"
+    const val NAV_MBACK_HOLD_MS = "nav_mback_hold_ms"
+    const val NAV_MBACK_WIDTH = "nav_mback_width"
     const val NAV_CUSTOM_BAR_SIZE = "nav_custom_bar_size"
     const val NAV_BAR_WIDTH_SCALE = "nav_bar_width_scale"
     const val NAV_BAR_HEIGHT_SCALE = "nav_bar_height_scale"
@@ -719,6 +725,12 @@ data class FrameworkCoreConfig(
 }
 
 data class GestureNavConfig(
+    val mBackEnabled: Boolean = false,
+    val mBackTap: MBackAction = MBackAction.BACK,
+    val mBackHold: MBackAction = MBackAction.ASSISTANT,
+    val mBackHaptics: Boolean = true,
+    val mBackHoldMs: Int = 0,
+    val mBackWidth: Int = 80,
     val hideGestureBar: Boolean = false,
     val customGestureBarSize: Boolean = false,
     val gestureBarWidthScale: Float = 1.0f,
@@ -745,11 +757,90 @@ data class GestureNavConfig(
     val hiddenRecentsPackages: String = "",
     val enableZeroDexNativeHomePatch: Boolean = true
 ) {
-    fun isAnyActive(): Boolean = hideGestureBar || customGestureBarSize ||
+    /** Keep the user's original bar settings for when mBack is turned off. */
+    val gestureBarHidden: Boolean get() = hideGestureBar && !mBackEnabled
+    fun invokes(action: MBackAction) = mBackEnabled && (mBackTap == action || mBackHold == action)
+    val mBackTimeout: Int get() = when {
+        mBackHoldMs > 0 -> mBackHoldMs
+        mBackHold == MBackAction.ASSISTANT -> 500
+        else -> 300
+    }
+
+    fun isAnyActive(): Boolean = mBackEnabled || hideGestureBar || customGestureBarSize ||
         disableEdgeBackInLandscape || disableTaskSnapshotMask || hideRecentsClearButton ||
         hideFreeformGestureBar || gestureBarLift || gestureBarBounce || customNavBarHeightDp > 0 || customGestureBarColorEnabled ||
         customBackGestureZone || backGestureHapticMode != 0 || fixPredictiveBackTravel ||
         hiddenRecentsPackages.isNotBlank()
+
+    fun writeTo(editor: SharedPreferences.Editor) {
+        editor.putBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, hideGestureBar)
+        editor.putBoolean(SystemPrefKeys.NAV_MBACK, mBackEnabled)
+        editor.putString(SystemPrefKeys.NAV_MBACK_TAP, mBackTap.name)
+        editor.putString(SystemPrefKeys.NAV_MBACK_HOLD, mBackHold.name)
+        editor.putBoolean(SystemPrefKeys.NAV_MBACK_HAPTICS, mBackHaptics)
+        editor.putInt(SystemPrefKeys.NAV_MBACK_HOLD_MS, mBackHoldMs)
+        editor.putInt(SystemPrefKeys.NAV_MBACK_WIDTH, mBackWidth)
+        editor.putBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_SIZE, customGestureBarSize)
+        editor.putFloat(SystemPrefKeys.NAV_BAR_WIDTH_SCALE, gestureBarWidthScale)
+        editor.putFloat(SystemPrefKeys.NAV_BAR_HEIGHT_SCALE, gestureBarHeightScale)
+        editor.putFloat(SystemPrefKeys.NAV_BAR_ALPHA, gestureBarAlpha)
+        editor.putBoolean(SystemPrefKeys.NAV_DISABLE_EDGE_BACK_LAND, disableEdgeBackInLandscape)
+        editor.putBoolean(SystemPrefKeys.NAV_DISABLE_SNAPSHOT_MASK, disableTaskSnapshotMask)
+        editor.putBoolean(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN, hideRecentsClearButton)
+        editor.putBoolean(SystemPrefKeys.NAV_HIDE_FREEFORM_GESTURE_BAR, hideFreeformGestureBar)
+        editor.putBoolean(SystemPrefKeys.NAV_GESTURE_BAR_LIFT, gestureBarLift)
+        editor.putBoolean(SystemPrefKeys.NAV_GESTURE_BAR_BOUNCE, gestureBarBounce)
+        editor.putInt(SystemPrefKeys.NAV_GESTURE_BAR_LIFT_DP, gestureBarLiftDp)
+        editor.putInt(SystemPrefKeys.NAV_CUSTOM_BAR_HEIGHT_DP, customNavBarHeightDp)
+        editor.putBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_COLOR_ENABLED, customGestureBarColorEnabled)
+        editor.putString(SystemPrefKeys.NAV_BAR_LIGHT_COLOR_HEX, gestureBarLightColorHex)
+        editor.putString(SystemPrefKeys.NAV_BAR_DARK_COLOR_HEX, gestureBarDarkColorHex)
+        editor.putBoolean(SystemPrefKeys.NAV_CUSTOM_BACK_ZONE, customBackGestureZone)
+        editor.putFloat(SystemPrefKeys.NAV_BACK_WIDTH_SCALE, backGestureWidthScale)
+        editor.putFloat(SystemPrefKeys.NAV_BACK_TOP_LIMIT_RATIO, backGestureTopLimitRatio)
+        editor.putInt(SystemPrefKeys.NAV_BACK_HAPTIC_MODE, backGestureHapticMode)
+        editor.putBoolean(SystemPrefKeys.NAV_FIX_PREDICTIVE_BACK_TRAVEL, fixPredictiveBackTravel)
+        editor.putString(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES, hiddenRecentsPackages)
+        editor.putBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, enableZeroDexNativeHomePatch)
+    }
+
+    companion object {
+        fun fromPreferences(sp: SharedPreferences) = GestureNavConfig(
+            mBackEnabled = sp.getBoolean(SystemPrefKeys.NAV_MBACK, false),
+            mBackTap = MBackAction.read(sp.getString(SystemPrefKeys.NAV_MBACK_TAP, null), MBackAction.BACK),
+            mBackHold = MBackAction.read(sp.getString(SystemPrefKeys.NAV_MBACK_HOLD, null), MBackAction.ASSISTANT),
+            mBackHaptics = sp.getBoolean(SystemPrefKeys.NAV_MBACK_HAPTICS, true),
+            mBackHoldMs = sp.getInt(SystemPrefKeys.NAV_MBACK_HOLD_MS, 0).let { if (it < 200) 0 else it.coerceAtMost(1000) },
+            mBackWidth = sp.getInt(SystemPrefKeys.NAV_MBACK_WIDTH, 80).coerceIn(48, 140),
+            hideGestureBar = sp.getBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, false),
+            customGestureBarSize = sp.getBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_SIZE, false),
+            gestureBarWidthScale = sp.getFloat(SystemPrefKeys.NAV_BAR_WIDTH_SCALE, 1.0f).coerceIn(0.4f, 1.8f),
+            gestureBarHeightScale = sp.getFloat(SystemPrefKeys.NAV_BAR_HEIGHT_SCALE, 1.0f).coerceIn(0.5f, 2.2f),
+            gestureBarAlpha = sp.getFloat(SystemPrefKeys.NAV_BAR_ALPHA, 1.0f).coerceIn(0.1f, 1.0f),
+            disableEdgeBackInLandscape = sp.getBoolean(SystemPrefKeys.NAV_DISABLE_EDGE_BACK_LAND, false),
+            disableTaskSnapshotMask = sp.getBoolean(SystemPrefKeys.NAV_DISABLE_SNAPSHOT_MASK, false),
+            hideRecentsClearButton = sp.getBoolean(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN, false),
+            hideFreeformGestureBar = sp.getBoolean(SystemPrefKeys.NAV_HIDE_FREEFORM_GESTURE_BAR, false),
+            gestureBarLift = sp.getBoolean(SystemPrefKeys.NAV_GESTURE_BAR_LIFT, false),
+            gestureBarBounce = sp.getBoolean(SystemPrefKeys.NAV_GESTURE_BAR_BOUNCE, false),
+            gestureBarLiftDp = sp.getInt(SystemPrefKeys.NAV_GESTURE_BAR_LIFT_DP, 6).coerceIn(2, 9),
+            customNavBarHeightDp = normalizeZeroOrRange(
+                sp.getInt(SystemPrefKeys.NAV_CUSTOM_BAR_HEIGHT_DP, 0),
+                8,
+                48
+            ),
+            customGestureBarColorEnabled = sp.getBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_COLOR_ENABLED, false),
+            gestureBarLightColorHex = (sp.getString(SystemPrefKeys.NAV_BAR_LIGHT_COLOR_HEX, "#FFFFFF") ?: "#FFFFFF").ifBlank { "#FFFFFF" },
+            gestureBarDarkColorHex = (sp.getString(SystemPrefKeys.NAV_BAR_DARK_COLOR_HEX, "#000000") ?: "#000000").ifBlank { "#000000" },
+            customBackGestureZone = sp.getBoolean(SystemPrefKeys.NAV_CUSTOM_BACK_ZONE, false),
+            backGestureWidthScale = sp.getFloat(SystemPrefKeys.NAV_BACK_WIDTH_SCALE, 1.0f).coerceIn(0.5f, 2.0f),
+            backGestureTopLimitRatio = sp.getFloat(SystemPrefKeys.NAV_BACK_TOP_LIMIT_RATIO, 0.0f).coerceIn(0.0f, 0.6f),
+            backGestureHapticMode = sp.getInt(SystemPrefKeys.NAV_BACK_HAPTIC_MODE, 0).coerceIn(0, 2),
+            fixPredictiveBackTravel = sp.getBoolean(SystemPrefKeys.NAV_FIX_PREDICTIVE_BACK_TRAVEL, false),
+            hiddenRecentsPackages = sp.getString(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES, "") ?: "",
+            enableZeroDexNativeHomePatch = sp.getBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, true)
+        )
+    }
 }
 
 /** One-handed mode as a small screen in a lower corner. */
@@ -829,11 +920,19 @@ data class SystemModulesConfig(
     val security: SecurityAndAntiFraudConfig = SecurityAndAntiFraudConfig(),
     val framework: FrameworkCoreConfig = FrameworkCoreConfig(),
     val gestureNav: GestureNavConfig = GestureNavConfig(),
+    val flyme: FlymeConfig = FlymeConfig(),
     val settingsStorage: SettingsAndStorageConfig = SettingsAndStorageConfig(),
     val oneHanded: OneHandedConfig = OneHandedConfig(),
     val myDevice: MyDeviceConfig = MyDeviceConfig(),
     val engineering: EngineeringConfig = EngineeringConfig()
 ) {
+    /** A key binding can use a panel without enabling its edge gestures. */
+    internal val flymeForButtons = flyme.copy(
+        corners = flyme.corners || gestureNav.invokes(MBackAction.CORNER),
+        index = flyme.index || gestureNav.invokes(MBackAction.INDEX),
+        hover = flyme.hover || gestureNav.invokes(MBackAction.HOVER)
+    )
+
     fun writeTo(editor: SharedPreferences.Editor) {
         // PackageInstaller
         editor.putBoolean(SystemPrefKeys.PKG_DISABLE_ADS, packageInstaller.disableAdsAndRecommend)
@@ -1033,29 +1132,8 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.FW_FORCE_FREEFORM, framework.forceFreeform)
 
         // Gesture & Navigation
-        editor.putBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, gestureNav.hideGestureBar)
-        editor.putBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_SIZE, gestureNav.customGestureBarSize)
-        editor.putFloat(SystemPrefKeys.NAV_BAR_WIDTH_SCALE, gestureNav.gestureBarWidthScale)
-        editor.putFloat(SystemPrefKeys.NAV_BAR_HEIGHT_SCALE, gestureNav.gestureBarHeightScale)
-        editor.putFloat(SystemPrefKeys.NAV_BAR_ALPHA, gestureNav.gestureBarAlpha)
-        editor.putBoolean(SystemPrefKeys.NAV_DISABLE_EDGE_BACK_LAND, gestureNav.disableEdgeBackInLandscape)
-        editor.putBoolean(SystemPrefKeys.NAV_DISABLE_SNAPSHOT_MASK, gestureNav.disableTaskSnapshotMask)
-        editor.putBoolean(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN, gestureNav.hideRecentsClearButton)
-        editor.putBoolean(SystemPrefKeys.NAV_HIDE_FREEFORM_GESTURE_BAR, gestureNav.hideFreeformGestureBar)
-        editor.putBoolean(SystemPrefKeys.NAV_GESTURE_BAR_LIFT, gestureNav.gestureBarLift)
-        editor.putBoolean(SystemPrefKeys.NAV_GESTURE_BAR_BOUNCE, gestureNav.gestureBarBounce)
-        editor.putInt(SystemPrefKeys.NAV_GESTURE_BAR_LIFT_DP, gestureNav.gestureBarLiftDp)
-        editor.putInt(SystemPrefKeys.NAV_CUSTOM_BAR_HEIGHT_DP, gestureNav.customNavBarHeightDp)
-        editor.putBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_COLOR_ENABLED, gestureNav.customGestureBarColorEnabled)
-        editor.putString(SystemPrefKeys.NAV_BAR_LIGHT_COLOR_HEX, gestureNav.gestureBarLightColorHex)
-        editor.putString(SystemPrefKeys.NAV_BAR_DARK_COLOR_HEX, gestureNav.gestureBarDarkColorHex)
-        editor.putBoolean(SystemPrefKeys.NAV_CUSTOM_BACK_ZONE, gestureNav.customBackGestureZone)
-        editor.putFloat(SystemPrefKeys.NAV_BACK_WIDTH_SCALE, gestureNav.backGestureWidthScale)
-        editor.putFloat(SystemPrefKeys.NAV_BACK_TOP_LIMIT_RATIO, gestureNav.backGestureTopLimitRatio)
-        editor.putInt(SystemPrefKeys.NAV_BACK_HAPTIC_MODE, gestureNav.backGestureHapticMode)
-        editor.putBoolean(SystemPrefKeys.NAV_FIX_PREDICTIVE_BACK_TRAVEL, gestureNav.fixPredictiveBackTravel)
-        editor.putString(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES, gestureNav.hiddenRecentsPackages)
-        editor.putBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, gestureNav.enableZeroDexNativeHomePatch)
+        gestureNav.writeTo(editor)
+        flyme.writeTo(editor)
 
         // Settings & Storage
         editor.putBoolean(SystemPrefKeys.SET_INJECT_ENTRY, settingsStorage.injectSettingsEntry)
@@ -1306,35 +1384,8 @@ data class SystemModulesConfig(
                     keepPinnedFreeformActive = sp.getBoolean(SystemPrefKeys.FW_KEEP_PINNED_FREEFORM_ACTIVE, false),
                     forceFreeform = sp.getBoolean(SystemPrefKeys.FW_FORCE_FREEFORM, false)
                 ),
-                gestureNav = GestureNavConfig(
-                    hideGestureBar = sp.getBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, false),
-                    customGestureBarSize = sp.getBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_SIZE, false),
-                    gestureBarWidthScale = sp.getFloat(SystemPrefKeys.NAV_BAR_WIDTH_SCALE, 1.0f).coerceIn(0.4f, 1.8f),
-                    gestureBarHeightScale = sp.getFloat(SystemPrefKeys.NAV_BAR_HEIGHT_SCALE, 1.0f).coerceIn(0.5f, 2.2f),
-                    gestureBarAlpha = sp.getFloat(SystemPrefKeys.NAV_BAR_ALPHA, 1.0f).coerceIn(0.1f, 1.0f),
-                    disableEdgeBackInLandscape = sp.getBoolean(SystemPrefKeys.NAV_DISABLE_EDGE_BACK_LAND, false),
-                    disableTaskSnapshotMask = sp.getBoolean(SystemPrefKeys.NAV_DISABLE_SNAPSHOT_MASK, false),
-                    hideRecentsClearButton = sp.getBoolean(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN, false),
-                    hideFreeformGestureBar = sp.getBoolean(SystemPrefKeys.NAV_HIDE_FREEFORM_GESTURE_BAR, false),
-                    gestureBarLift = sp.getBoolean(SystemPrefKeys.NAV_GESTURE_BAR_LIFT, false),
-                    gestureBarBounce = sp.getBoolean(SystemPrefKeys.NAV_GESTURE_BAR_BOUNCE, false),
-                    gestureBarLiftDp = sp.getInt(SystemPrefKeys.NAV_GESTURE_BAR_LIFT_DP, 6).coerceIn(2, 9),
-                    customNavBarHeightDp = normalizeZeroOrRange(
-                        sp.getInt(SystemPrefKeys.NAV_CUSTOM_BAR_HEIGHT_DP, 0),
-                        8,
-                        48
-                    ),
-                    customGestureBarColorEnabled = sp.getBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_COLOR_ENABLED, false),
-                    gestureBarLightColorHex = (sp.getString(SystemPrefKeys.NAV_BAR_LIGHT_COLOR_HEX, "#FFFFFF") ?: "#FFFFFF").ifBlank { "#FFFFFF" },
-                    gestureBarDarkColorHex = (sp.getString(SystemPrefKeys.NAV_BAR_DARK_COLOR_HEX, "#000000") ?: "#000000").ifBlank { "#000000" },
-                    customBackGestureZone = sp.getBoolean(SystemPrefKeys.NAV_CUSTOM_BACK_ZONE, false),
-                    backGestureWidthScale = sp.getFloat(SystemPrefKeys.NAV_BACK_WIDTH_SCALE, 1.0f).coerceIn(0.5f, 2.0f),
-                    backGestureTopLimitRatio = sp.getFloat(SystemPrefKeys.NAV_BACK_TOP_LIMIT_RATIO, 0.0f).coerceIn(0.0f, 0.6f),
-                    backGestureHapticMode = sp.getInt(SystemPrefKeys.NAV_BACK_HAPTIC_MODE, 0).coerceIn(0, 2),
-                    fixPredictiveBackTravel = sp.getBoolean(SystemPrefKeys.NAV_FIX_PREDICTIVE_BACK_TRAVEL, false),
-                    hiddenRecentsPackages = sp.getString(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES, "") ?: "",
-                    enableZeroDexNativeHomePatch = sp.getBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, true)
-                ),
+                gestureNav = GestureNavConfig.fromPreferences(sp),
+                flyme = FlymeConfig.fromPreferences(sp),
                 settingsStorage = SettingsAndStorageConfig(
                     injectSettingsEntry = sp.getBoolean(SystemPrefKeys.SET_INJECT_ENTRY, true),
                     settingsEntryTitle = (sp.getString(SystemPrefKeys.SET_ENTRY_TITLE, "HyperGO") ?: "HyperGO").ifBlank { "HyperGO" },

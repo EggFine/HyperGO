@@ -244,4 +244,7 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 캐시 다시 만들기 재구성 지우기 캐시 세대 epoch 진단</string>
     <string name="search_kw_eng_native_home_probe">제로 zero dex 런처 네이티브 프로브 hypergo_native_probe 안전 차단기 퓨즈 전체 진단</string>
     <string name="search_kw_eng_native_home_fuse_clear">런처 안전 차단기 퓨즈 hypergo_native_fuse 초기화 런처 패치 네이티브 진단</string>
+    <string name="search_kw_mback">mBack Flyme Meizu 탐색 바 탭 뒤로 홈 길게 누르기</string>
+    <string name="search_kw_flyme">Flyme Meizu 색인 한 손 창</string>
+    <string name="search_kw_alive">flyme 라이브 배경화면 행성 얼굴 버블 음악 꽃 사진 글자 잠금 화면</string>
 </resources>

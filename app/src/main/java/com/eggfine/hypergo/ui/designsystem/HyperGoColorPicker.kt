@@ -45,6 +45,10 @@ fun HyperGoColorItem(
     defaultValue: String,
     onValueConfirm: (String) -> Unit
 ) {
+    if (LocalFlymeControls.current) {
+        FlymeColorItem(title, value, defaultValue, onValueConfirm)
+        return
+    }
     var showPicker by remember { mutableStateOf(false) }
 
     HyperGoActionItem(

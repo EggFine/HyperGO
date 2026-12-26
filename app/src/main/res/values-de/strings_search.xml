@@ -244,4 +244,7 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit cache neu aufbauen leeren löschen generation epoch Diagnose</string>
     <string name="search_kw_eng_native_home_probe">zero dex launcher native sonde probe hypergo_native_probe schutzschalter Vollständiges Launcher-Sondenprotokoll Diagnose</string>
     <string name="search_kw_eng_native_home_fuse_clear">launcher schutzschalter hypergo_native_fuse zurücksetzen patch Nativen Launcher-Schutzschalter Diagnose</string>
+    <string name="search_kw_mback">mBack Flyme Meizu Gestenleiste Antippen Zurück Startbildschirm gedrückt halten</string>
+    <string name="search_kw_flyme">Flyme Meizu Index Fenster Ecke</string>
+    <string name="search_kw_alive">flyme live hintergrund planet gesicht blasen musik blume foto text sperrbildschirm</string>
 </resources>

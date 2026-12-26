@@ -88,7 +88,7 @@ class GestureBarLiftStrategy : HookStrategy {
 
         fun sync(context: Context) {
             val nav = config.system.gestureNav
-            val isShown = config.moduleEnabled && !nav.hideGestureBar
+            val isShown = config.moduleEnabled && !nav.hideGestureBar && !nav.mBackEnabled
             maxLiftDp = if (isShown && nav.gestureBarLift) nav.gestureBarLiftDp else 0
             isBouncing = isShown && nav.gestureBarBounce
             val isOn = maxLiftDp > 0 || isBouncing
@@ -111,7 +111,9 @@ class GestureBarLiftStrategy : HookStrategy {
                 val canvas = chain.getArg(0) as? Canvas
                 val bar = chain.thisObject as? View
                 val isStill = lift.value == 0f && squeeze.value == 0f
-                if (isStill || canvas == null || bar == null || bar !in bars) return@hookSafe chain.proceed()
+                if (isStill || canvas == null || bar == null || bar !in bars ||
+                    !config.moduleEnabled || config.system.gestureNav.mBackEnabled
+                ) return@hookSafe chain.proceed()
                 val count = canvas.save()
                 canvas.translate(0f, -lift.value.coerceIn(-roomBelow(bar), roomAbove(bar)))
                 canvas.scale(
@@ -127,8 +129,16 @@ class GestureBarLiftStrategy : HookStrategy {
                 }
             }?.let { handles.add(it) }
         }
-        config.addOnSystemChangeListener {
+        fun refresh() {
             mainHandler.post { bars.firstOrNull { it.isAttachedToWindow }?.let { sync(it.context) } }
+        }
+        config.addOnSystemChangeListener { refresh() }
+        var active = config.moduleEnabled
+        config.addOnChangeListener {
+            if (active != config.moduleEnabled) {
+                active = config.moduleEnabled
+                refresh()
+            }
         }
         return handles
     }

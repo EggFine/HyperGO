@@ -244,4 +244,7 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 重建缓存 清理缓存 缓存代次 epoch 日志诊断</string>
     <string name="search_kw_eng_native_home_probe">零dex桌面 native探针 hypergo_native_probe 熔断哨兵 完整探针日志 日志诊断</string>
     <string name="search_kw_eng_native_home_fuse_clear">桌面熔断 hypergo_native_fuse 重置桌面补丁 清理桌面 熔断哨兵 日志诊断</string>
+    <string name="search_kw_mback">魅族 Flyme mBack 非压感 手势提示线 小白条 小横条 轻触返回 长按回桌面 导航条 动作 触感反馈</string>
+    <string name="search_kw_flyme">Flyme 复刻 专项 魅族 手势与小窗 mBack 侧边索引 拼音 桌面 下拉悬停 快捷小窗 边角 轻量打开</string>
+    <string name="search_kw_alive">Flyme Alive 动态壁纸 星球 星云 侧脸 凤凰 气泡 波子汽水 音乐壁纸 花 木槿 照片 文字 息屏 锁屏</string>
 </resources>

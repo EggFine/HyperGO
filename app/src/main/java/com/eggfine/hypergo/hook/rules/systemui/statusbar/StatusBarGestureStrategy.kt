@@ -13,6 +13,7 @@ import android.view.KeyEvent
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.MBackAction
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarTapAction
 import io.github.libxposed.api.XposedInterface
@@ -193,8 +194,25 @@ class StatusBarGestureStrategy : HookStrategy {
         }.getOrDefault(false)
     }
 
-    private fun executeAction(module: XposedModule, action: StatusBarTapAction) {
-        val ctx = contextRef?.get()
+    /** Use SystemUI's own actions, including its back key path when an IME is open. */
+    internal fun performMBack(module: XposedModule, context: Context, action: MBackAction) {
+        when (action) {
+            MBackAction.NONE -> return
+            MBackAction.BACK, MBackAction.HOME -> {
+                val name = if (action == MBackAction.BACK) "SYSTEM_ACTION_BACK" else "SYSTEM_ACTION_HOME"
+                if (!dispatchSystemAction(systemActionsRef?.get(), context, name)) {
+                    // On a late attach the SystemActions instance may already have started.
+                    context.sendBroadcast(Intent(name).setPackage("com.android.systemui"))
+                }
+            }
+            MBackAction.ASSISTANT -> context.startActivity(
+                Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            else -> action.statusAction?.let { executeAction(module, it, context) }
+        }
+    }
+
+    private fun executeAction(module: XposedModule, action: StatusBarTapAction, ctx: Context? = contextRef?.get()) {
         val sysActions = systemActionsRef?.get()
 
         runCatching {

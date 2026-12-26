@@ -148,6 +148,8 @@ import com.eggfine.hypergo.ui.screens.modules.CarWithPage
 import com.eggfine.hypergo.ui.screens.modules.DisplayAndSoundPage
 import com.eggfine.hypergo.ui.screens.modules.FilesAndBackupPage
 import com.eggfine.hypergo.ui.screens.modules.FloatingWindowsPage
+import com.eggfine.hypergo.ui.screens.modules.FlymeArrival
+import com.eggfine.hypergo.ui.screens.modules.FlymePage
 import com.eggfine.hypergo.ui.screens.modules.FontWorkshopPage
 import com.eggfine.hypergo.ui.screens.modules.MyDevicePage
 import com.eggfine.hypergo.ui.screens.modules.GestureBarPage
@@ -576,12 +578,13 @@ private fun HyperGoAppContent(
                                     ) {
                                         HyperGoSubPageScaffold(
                                             title = stringResource(page.titleRes),
+                                            flymeStyle = page == HyperGoSubPage.FLYME || page.flymeDetail,
                                             onBack = viewModel::navigateBack,
                                             onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.onPage(page).isNotEmpty() },
                                             onPin = { pinSheetPage = page }.takeIf { page in HomeCategory.settingPages },
                                             isPinned = state.pinned.any { it.page == page },
                                             onShare = { viewModel.openShare(page) }.takeIf { Sharing.canShare(page) },
-                                            restartTargets = if (page == HyperGoSubPage.LIGHT_WORKSHOP) emptyList() else RestartTarget.entries,
+                                            restartTargets = if (page == HyperGoSubPage.LIGHT_WORKSHOP || page.flymeDetail) emptyList() else RestartTarget.entries,
                                             onSelectRestartTarget = handleRestartTargetSelected,
                                             onSave = { viewModel.saveLightDraft() }.takeIf { page == HyperGoSubPage.LIGHT_WORKSHOP },
                                             bottomFloatingBar = pendingBar
@@ -595,6 +598,9 @@ private fun HyperGoAppContent(
                                                 requestFileImport = requestFileImport
                                             )
                                         }
+                                    }
+                                    if (page == HyperGoSubPage.FLYME && remember { isTop && state.highlightedRow == null }) {
+                                        FlymeArrival()
                                     }
                                 }
                             }
@@ -1106,6 +1112,17 @@ private fun SubPageBody(
             modifier = contentModifier,
             onUpdateStatusBar = viewModel::updateStatusBar,
             onUpdateSystem = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
+        HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
+        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE -> FlymePage(
+            page = subPage,
+            onOpen = viewModel::openSubPage,
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
         )
 
         HyperGoSubPage.GESTURE_BAR -> GestureBarPage(

@@ -575,6 +575,61 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
     }
 
     // Followed live while SystemUI runs.
+    system(HyperGoSubPage.FLYME, null, { gestureNav }, { copy(gestureNav = it) }) {
+        val bar = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.GESTURE_BAR to { true })
+        switch(R.string.mback_title, { mBackEnabled }, { copy(mBackEnabled = it) }, alsoOn = bar)
+        within(R.string.mback_title, { mBackEnabled }) {
+            entry(R.string.mback_tap, { mBackTap }, { copy(mBackTap = it) }, alsoOn = bar) { getString(it.labelRes) }
+            entry(R.string.mback_hold, { mBackHold }, { copy(mBackHold = it) }, alsoOn = bar) { getString(it.labelRes) }
+            switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) }, alsoOn = bar)
+            entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }, alsoOn = bar) { "$it dp" }
+            entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = bar) {
+                if (it == 0) getString(R.string.default_value) else "$it ms"
+            }
+        }
+    }
+    system(HyperGoSubPage.FLYME, null, { flyme }, { copy(flyme = it) }) {
+        switch(R.string.fly_corner, { corners }, { copy(corners = it) })
+        within(R.string.fly_corner, { corners }) {
+            choice(R.string.fly_side, { cornerSide }, { copy(cornerSide = it) }, R.string.fly_both, R.string.fly_left, R.string.fly_right)
+            entry(R.string.fly_corner_size, { cornerSize }, { copy(cornerSize = it) }) { "$it dp" }
+            entry(R.string.fly_corner_distance, { cornerDistance }, { copy(cornerDistance = it) }) { "$it dp" }
+            text(R.string.fly_apps, { leftApps }, { copy(leftApps = it) })
+            text(R.string.fly_right_apps, { rightApps }, { copy(rightApps = it) })
+        }
+        switch(R.string.fly_index, { index }, { copy(index = it) })
+        within(R.string.fly_index, { index }) {
+            entry(R.string.fly_side, { indexSide }, { copy(indexSide = it) }, group = R.string.fly_index) {
+                getString(listOf(R.string.fly_both, R.string.fly_left, R.string.fly_right)[it])
+            }
+            entry(R.string.fly_edge_width, { edgeWidth }, { copy(edgeWidth = it) }) { "$it dp" }
+            text(R.string.fly_pin, { favorites }, { copy(favorites = it) })
+            text(R.string.fly_pin_right, { rightFavorites }, { copy(rightFavorites = it) })
+            switch(R.string.fly_hold, { holdForWindow }, { copy(holdForWindow = it) })
+        }
+        switch(R.string.fly_hover, { hover }, { copy(hover = it) })
+        within(R.string.fly_hover, { hover }) {
+            entry(R.string.fly_drop, { drop }, { copy(drop = it) }) { "$it%" }
+            switch(R.string.fly_return, { returnOnTap }, { copy(returnOnTap = it) })
+        }
+        switch(R.string.fly_light, { light }, { copy(light = it) })
+        within(R.string.fly_light, { light }) {
+            entry(R.string.fly_scenes, { scenes }, { copy(scenes = it) }) { it.size.toString() }
+            entry(R.string.fly_rules, { rules }, { copy(rules = it) }) { it.size.toString() }
+        }
+        switch(R.string.fly_outside, { dismissOutside }, { copy(dismissOutside = it) })
+        switch(R.string.fly_tools, { windowTools }, { copy(windowTools = it) })
+        entry(R.string.fly_scale, { windowScale }, { copy(windowScale = it) }) { if (it == 0) getString(R.string.system_default) else "$it%" }
+        entry(R.string.fly_icon, { iconSize }, { copy(iconSize = it) }) { "$it dp" }
+        entry(R.string.fly_index_size, { indexIconSize }, { copy(indexIconSize = it) }) { "$it dp" }
+        entry(R.string.fly_dim, { dim }, { copy(dim = it) }) { "$it%" }
+        entry(R.string.fly_accent, { accent }, { copy(accent = it) }) { rgb(it) }
+        entry(R.string.fly_backdrop, { backdrop }, { copy(backdrop = it) }) { rgb(it) }
+        entry(R.string.fly_round, { roundness }, { copy(roundness = it) }) { "$it%" }
+        entry(R.string.fly_hover_time, { duration }, { copy(duration = it) }) { "$it ms" }
+        entry(R.string.fly_panel_speed, { speed }, { copy(speed = it) }) { "$it%" }
+        switch(R.string.mback_haptics, { haptics }, { copy(haptics = it) }, group = R.string.fly_style)
+    }
     system(HyperGoSubPage.GESTURE_BAR, null, { gestureNav }, { copy(gestureNav = it) }) {
         switch(R.string.gesture_bar_lift, { gestureBarLift }, { copy(gestureBarLift = it) })
         within(R.string.gesture_bar_lift, { gestureBarLift }) {
