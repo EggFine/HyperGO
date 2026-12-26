@@ -266,6 +266,13 @@ fun AdsPage(
                         checked = config.security.cleanSidebarGameVideoToolbox,
                         onCheckedChange = { v -> onUpdate.security { it.copy(cleanSidebarGameVideoToolbox = v) } }
                     )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.block_network_assistant_ads),
+                        summary = stringResource(R.string.block_network_assistant_ads_summary),
+                        checked = config.security.networkAssistantBlockAds,
+                        onCheckedChange = { v -> onUpdate.security { it.copy(networkAssistantBlockAds = v) } }
+                    )
                 }
             }
             Spacer(Modifier.height(6.dp))

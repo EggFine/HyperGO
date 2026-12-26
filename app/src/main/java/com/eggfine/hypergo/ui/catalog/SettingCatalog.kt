@@ -680,6 +680,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             )
         }
         switch(R.string.show_brightness_and_volume_percentages, { ccShowBrightnessAndVolumePct }, { copy(ccShowBrightnessAndVolumePct = it) })
+        switch(R.string.show_5g_toggle_in_mobile_data_detail, { ccShow5gDetailToggle }, { copy(ccShow5gDetailToggle = it) })
     }
 
     // Read when the page is opened.
@@ -796,6 +797,7 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.clean_up_home_page_cards, { cleanSecurityHomeCards }, { copy(cleanSecurityHomeCards = it) })
         switch(R.string.skip_security_splash_screen, { skipSecuritySplash }, { copy(skipSecuritySplash = it) })
         switch(R.string.clean_up_sidebar_game_and_video, { cleanSidebarGameVideoToolbox }, { copy(cleanSidebarGameVideoToolbox = it) })
+        switch(R.string.block_network_assistant_ads, { networkAssistantBlockAds }, { copy(networkAssistantBlockAds = it) })
     }
 
     system(HyperGoSubPage.ADS, RestartScope.MESSAGES, { commModem }, { copy(commModem = it) }, R.string.messages_and_contacts) {
@@ -896,6 +898,7 @@ private fun MutableList<SettingEntry>.privacyEntries() {
         switch(R.string.lock_security_score_at_100, { lockSecurityScore100 }, { copy(lockSecurityScore100 = it) })
         switch(R.string.advanced_app_info_and_tap_launch, { enhanceAppInfoGeekDetails }, { copy(enhanceAppInfoGeekDetails = it) })
         switch(R.string.network_and_power_control_system_apps, { unlockSystemAppNetworkAndBattery }, { copy(unlockSystemAppNetworkAndBattery = it) })
+        switch(R.string.bypass_network_assistant_offline, { networkAssistantBypassOffline }, { copy(networkAssistantBypassOffline = it) })
     }
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.PHONE, { framework }, { copy(framework = it) }) {

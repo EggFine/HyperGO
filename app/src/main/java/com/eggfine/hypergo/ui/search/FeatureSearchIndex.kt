@@ -1137,6 +1137,14 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(notifCc = c.notifCc.copy(ccShowBrightnessAndVolumePct = v)) }
         ),
         SearchableFeature(
+            id = "ncc_cc_5g_toggle",
+            titleRes = R.string.show_5g_toggle_in_mobile_data_detail,
+            keywordsRes = R.string.search_kw_ncc_cc_5g_toggle,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            getSystemBool = { it.notifCc.ccShow5gDetailToggle },
+            setSystemBool = { c, v -> c.copy(notifCc = c.notifCc.copy(ccShow5gDetailToggle = v)) }
+        ),
+        SearchableFeature(
             id = "sec_bubble_wl",
             titleRes = R.string.unlock_bubble_notification_allowlist,
             keywordsRes = R.string.search_kw_sec_bubble_wl,
@@ -1753,6 +1761,15 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(security = c.security.copy(cleanSidebarGameVideoToolbox = v)) }
         ),
         SearchableFeature(
+            id = "sec_na_ads",
+            titleRes = R.string.block_network_assistant_ads,
+            keywordsRes = R.string.search_kw_sec_na_ads,
+            targetPage = HyperGoSubPage.ADS,
+            sectionRes = R.string.app_security,
+            getSystemBool = { it.security.networkAssistantBlockAds },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(networkAssistantBlockAds = v)) }
+        ),
+        SearchableFeature(
             id = "com_mms_ads",
             titleRes = R.string.block_promo_cards_and_bottom_menu,
             keywordsRes = R.string.search_kw_com_mms_ads,
@@ -2207,6 +2224,14 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.PERMISSIONS,
             getSystemBool = { it.security.unlockSystemAppNetworkAndBattery },
             setSystemBool = { c, v -> c.copy(security = c.security.copy(unlockSystemAppNetworkAndBattery = v)) }
+        ),
+        SearchableFeature(
+            id = "sec_na_offline",
+            titleRes = R.string.bypass_network_assistant_offline,
+            keywordsRes = R.string.search_kw_sec_na_offline,
+            targetPage = HyperGoSubPage.PERMISSIONS,
+            getSystemBool = { it.security.networkAssistantBypassOffline },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(networkAssistantBypassOffline = v)) }
         ),
 
         // LOCK_PRIVACY

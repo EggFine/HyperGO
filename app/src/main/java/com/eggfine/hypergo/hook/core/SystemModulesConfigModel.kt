@@ -90,6 +90,7 @@ object SystemPrefKeys {
     const val NCC_CC_EDIT_TILE_WIDTHS = "ncc_cc_edit_tile_widths"
     const val NCC_CC_CUSTOM_TILE_COLUMNS = "ncc_cc_custom_tile_columns"
     const val NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT = "ncc_cc_show_brightness_volume_pct"
+    const val NCC_CC_SHOW_5G_DETAIL_TOGGLE = "ncc_cc_show_5g_detail_toggle"
 
     // === HyperOS 4 AI, VoiceTrigger & Portal (aicr + aiservice + contentcatcher + voiceassist + voicetrigger + contentextension) ===
     const val HAI_UNLOCK_RECOGNIZE_BLACKLIST = "hai_unlock_recognize_blacklist"
@@ -176,6 +177,8 @@ object SystemPrefKeys {
     const val SEC_APPLOCK_SHUFFLE_PIN = "sec_applock_shuffle_pin"
     const val SEC_BYPASS_USB_INSTALL_A11Y = "sec_bypass_usb_install_a11y"
     const val SEC_HIDE_SCREEN_SHARE_ISLAND = "sec_hide_screen_share_island"
+    const val SEC_NA_BYPASS_OFFLINE = "sec_na_bypass_offline"
+    const val SEC_NA_BLOCK_ADS = "sec_na_block_ads"
 
     // === System Framework: CorePatch, Install, Display, Perf ===
     const val FW_COREPATCH_DIGEST = "fw_corepatch_digest"
@@ -467,12 +470,13 @@ data class NotifAndControlCenterConfig(
     val ccHideCarrierLabels: Boolean = false,
     val ccEditTileWidths: Boolean = false,
     val ccCustomTileColumns: Int = 0,
-    val ccShowBrightnessAndVolumePct: Boolean = false
+    val ccShowBrightnessAndVolumePct: Boolean = false,
+    val ccShow5gDetailToggle: Boolean = false
 ) {
     fun isAnyActive(): Boolean = autoExpandNotifications || disableHistoryNotifFold ||
         allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn ||
         ccHideEditButton || ccHideCarrierLabels || ccEditTileWidths || ccCustomTileColumns > 0 ||
-        ccShowBrightnessAndVolumePct
+        ccShowBrightnessAndVolumePct || ccShow5gDetailToggle
 
     fun writeTo(editor: SharedPreferences.Editor) {
         editor.putBoolean(SystemPrefKeys.NCC_AUTO_EXPAND_NOTIFS, autoExpandNotifications)
@@ -485,6 +489,7 @@ data class NotifAndControlCenterConfig(
         editor.putBoolean(SystemPrefKeys.NCC_CC_EDIT_TILE_WIDTHS, ccEditTileWidths)
         editor.putInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, ccCustomTileColumns)
         editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, ccShowBrightnessAndVolumePct)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, ccShow5gDetailToggle)
     }
 
     companion object {
@@ -502,7 +507,8 @@ data class NotifAndControlCenterConfig(
                 3,
                 6
             ),
-            ccShowBrightnessAndVolumePct = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, false)
+            ccShowBrightnessAndVolumePct = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, false),
+            ccShow5gDetailToggle = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, false)
         )
     }
 }
@@ -635,7 +641,9 @@ data class SecurityAndAntiFraudConfig(
     val cleanSidebarGameVideoToolbox: Boolean = false,
     val appLockShufflePin: Boolean = false,
     val bypassUsbInstallAndA11yGuard: Boolean = false,
-    val hideScreenShareIsland: Boolean = false
+    val hideScreenShareIsland: Boolean = false,
+    val networkAssistantBypassOffline: Boolean = false,
+    val networkAssistantBlockAds: Boolean = false
 ) {
     fun isAntiFraudActive(): Boolean = blockXsofFraudDb || blockXsofSensorMonitor ||
         denyXsofExternalQuery || blockPayAndAntiFraudMonitor || blockGuardApkUpload ||
@@ -648,7 +656,8 @@ data class SecurityAndAntiFraudConfig(
         showBatteryScreenUsage || showBatteryHiddenAndSystem ||
         removeChainLaunchDialog || unlockBubbleWhitelist || unlockSystemAppNetworkAndBattery ||
         enhanceAppInfoGeekDetails || hideLowBattery20Dialog || cleanSidebarGameVideoToolbox ||
-        appLockShufflePin || bypassUsbInstallAndA11yGuard
+        appLockShufflePin || bypassUsbInstallAndA11yGuard ||
+        networkAssistantBypassOffline || networkAssistantBlockAds
 }
 
 data class FrameworkCoreConfig(
@@ -980,6 +989,8 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.SEC_APPLOCK_SHUFFLE_PIN, security.appLockShufflePin)
         editor.putBoolean(SystemPrefKeys.SEC_BYPASS_USB_INSTALL_A11Y, security.bypassUsbInstallAndA11yGuard)
         editor.putBoolean(SystemPrefKeys.SEC_HIDE_SCREEN_SHARE_ISLAND, security.hideScreenShareIsland)
+        editor.putBoolean(SystemPrefKeys.SEC_NA_BYPASS_OFFLINE, security.networkAssistantBypassOffline)
+        editor.putBoolean(SystemPrefKeys.SEC_NA_BLOCK_ADS, security.networkAssistantBlockAds)
 
         // Framework
         editor.putBoolean(SystemPrefKeys.FW_COREPATCH_DIGEST, framework.corePatchDisableDigestVerify)
@@ -1246,7 +1257,9 @@ data class SystemModulesConfig(
                     cleanSidebarGameVideoToolbox = sp.getBoolean(SystemPrefKeys.SEC_CLEAN_SIDEBAR_GAME_VIDEO, false),
                     appLockShufflePin = sp.getBoolean(SystemPrefKeys.SEC_APPLOCK_SHUFFLE_PIN, false),
                     bypassUsbInstallAndA11yGuard = sp.getBoolean(SystemPrefKeys.SEC_BYPASS_USB_INSTALL_A11Y, false),
-                    hideScreenShareIsland = sp.getBoolean(SystemPrefKeys.SEC_HIDE_SCREEN_SHARE_ISLAND, false)
+                    hideScreenShareIsland = sp.getBoolean(SystemPrefKeys.SEC_HIDE_SCREEN_SHARE_ISLAND, false),
+                    networkAssistantBypassOffline = sp.getBoolean(SystemPrefKeys.SEC_NA_BYPASS_OFFLINE, false),
+                    networkAssistantBlockAds = sp.getBoolean(SystemPrefKeys.SEC_NA_BLOCK_ADS, false)
                 ),
                 framework = FrameworkCoreConfig(
                     corePatchDisableDigestVerify = sp.getBoolean(SystemPrefKeys.FW_COREPATCH_DIGEST, false),
