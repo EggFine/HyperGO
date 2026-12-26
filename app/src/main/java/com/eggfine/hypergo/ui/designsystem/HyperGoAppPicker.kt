@@ -82,10 +82,12 @@ fun HyperGoAppPickerItem(
         labels = withContext(Dispatchers.IO) { packages.map { InstalledApps.label(context, it) } }
     }
 
+    val flyme = LocalFlymeControls.current
     HyperGoActionItem(
         title = title,
-        summary = if (packages.isEmpty() || !multiple) summary else labels.joinToString(stringResource(R.string.list_separator)),
+        summary = if (packages.isEmpty() || !multiple && !flyme) summary else labels.joinToString(stringResource(R.string.list_separator)),
         trailingText = when {
+            flyme -> null
             packages.isEmpty() -> stringResource(R.string.no_app_chosen)
             multiple -> stringResource(R.string.apps_selected, packages.size)
             else -> labels.first()
@@ -93,12 +95,11 @@ fun HyperGoAppPickerItem(
         onClick = { showPicker = true }
     )
 
-    HyperGoBottomSheet(
-        show = showPicker,
-        title = stringResource(if (multiple) R.string.choose_apps else R.string.choose_app),
-        onDismiss = { showPicker = false }
-    ) {
+    val pickerTitle = stringResource(if (multiple) R.string.choose_apps else R.string.choose_app)
+    val content: @Composable ColumnScope.() -> Unit = {
         AppPickerContent(
+            title = pickerTitle,
+            onCancel = { showPicker = false },
             initial = packages,
             multiple = multiple,
             onEnterManually = { selected ->
@@ -111,6 +112,12 @@ fun HyperGoAppPickerItem(
                 onValueConfirm(InstalledApps.formatPackages(it))
             }
         )
+    }
+
+    if (flyme) {
+        FlymePickerWindow(showPicker, { showPicker = false }, content)
+    } else {
+        HyperGoBottomSheet(showPicker, pickerTitle, { showPicker = false }, content)
     }
 
     ManualPackageInput(
@@ -128,6 +135,8 @@ fun HyperGoAppPickerItem(
 
 @Composable
 private fun ColumnScope.AppPickerContent(
+    title: String,
+    onCancel: () -> Unit,
     initial: List<String>,
     multiple: Boolean,
     onEnterManually: (List<String>) -> Unit,
@@ -155,6 +164,13 @@ private fun ColumnScope.AppPickerContent(
     val search = query.text.trim()
     val matches = remember(apps, search) {
         apps.filter { it.label.contains(search, ignoreCase = true) || it.packageName.contains(search, ignoreCase = true) }
+    }
+
+    if (LocalFlymeControls.current) {
+        FlymePickerContent(
+            title, initial, installed == null, apps, multiple, onEnterManually, onCancel, onConfirm
+        )
+        return
     }
 
     HyperGoDialogTextField(

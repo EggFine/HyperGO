@@ -110,7 +110,7 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
     )
 }
 
-enum class HyperGoSubPage(@StringRes val titleRes: Int) {
+enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean = false) {
     // Lists of pages, see HomeCategory
     STATUS_BAR(R.string.page_status_bar),
     HOME_GESTURES(R.string.page_home_gestures),
@@ -141,6 +141,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
 
     // Home screen and gestures
     GESTURE_BAR(R.string.gesture_bar_full_screen_and_floating),
+    FLYME(R.string.fly_title),
     BACK_GESTURE(R.string.back_gesture_area_and_haptics),
     SMALL_SCREEN(R.string.small_screen),
     RECENTS(R.string.page_recents),
@@ -191,7 +192,17 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     IMPORT_SETTINGS(R.string.page_import_settings),
 
     /** Everything that differs from the defaults, across all pages. */
-    MODIFIED(R.string.page_modified_settings)
+    MODIFIED(R.string.page_modified_settings),
+
+    // Separate back-stack destinations. The existing FLYME entry still owns sharing and reset.
+    FLYME_MBACK(R.string.mback_title, true),
+    FLYME_INDEX(R.string.fly_index, true),
+    FLYME_HOVER(R.string.fly_hover, true),
+    FLYME_CORNER(R.string.fly_corner, true),
+    FLYME_LIGHT(R.string.fly_light, true),
+    FLYME_WINDOWS(R.string.fly_window, true),
+    FLYME_STYLE(R.string.fly_style, true),
+    FLYME_ALIVE(R.string.alive_title, true)
 }
 
 /** The module log as far as it can be read. */
@@ -340,8 +351,14 @@ data class HyperGoUiState(
             (SUGGESTED_PAGES - unsupportedPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
         }
 
-    fun activeCount(category: HomeCategory): Int =
-        (category.subPages.ifEmpty { listOf(category.page) } - unsupportedPages).sumOf { activeCounts[it] ?: 0 }
+    /** A shared control (e.g. mBack) appears on both pages, but belongs to one category. */
+    fun activeCount(category: HomeCategory): Int {
+        val pages = category.subPages.ifEmpty { listOf(category.page) }
+        val snapshot = config
+        return modifiedSettings.count {
+            it.page in pages && it.page !in unsupportedPages && it.isActiveOn(it.page, snapshot)
+        }
+    }
 }
 
 class HyperGoViewModel(application: Application) : AndroidViewModel(application) {
@@ -372,7 +389,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             installedRootManager = RootRestartHelper.detectInstalledRootManager(application),
             unsupportedPages = if (ModuleScopes.hasRearDisplay) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
             pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
-            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.innerPages.firstOrNull { it.name == name } }
+            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.shortcutPages.firstOrNull { it.name == name } }
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
 
@@ -473,11 +490,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private fun openAt(page: HyperGoSubPage, row: HighlightedRow, entry: SettingEntry?) {
         val resources = getApplication<Application>().resources
         val gate = entry?.closedGate(localState.value.config)
+        val target = if (page == HyperGoSubPage.FLYME && entry != null) flymeDestination(entry) else page
         if (gate == null) {
-            showPage(page, highlight = row)
+            showPage(target, highlight = row)
         } else {
             val gateTitle = resources.getString(gate.titleRes)
-            showPage(page, highlight = HighlightedRow(gateTitle))
+            showPage(target, highlight = HighlightedRow(gateTitle))
             showMessage(HyperGoApp.str(R.string.change_other_setting_first, row.title, gateTitle))
         }
     }
@@ -490,7 +508,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             pageStack = if (existing >= 0) stack.take(existing + 1) else stack + page,
             highlightedRow = highlight
         )
-        if (page in HomeCategory.innerPages) rememberRecentPage(page)
+        if (page in HomeCategory.shortcutPages) rememberRecentPage(page)
         when (page) {
             HyperGoSubPage.DIAGNOSTICS_LOGS -> {
                 refreshFramework()

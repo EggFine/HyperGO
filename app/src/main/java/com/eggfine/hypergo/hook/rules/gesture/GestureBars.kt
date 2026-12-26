@@ -17,7 +17,33 @@ internal object GestureBars {
 
     val views: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
 
-    val current: View? get() = views.firstOrNull { it.isAttachedToWindow }
+    val current: View? get() = views.firstOrNull { it.isAttachedToWindow && it.isShown && it.alpha > .1f }
+        ?: views.firstOrNull { it.isAttachedToWindow }
+
+    /** An already committed hold must not turn into a second gesture. */
+    var heldSince = -1L
+    @Volatile var oneHanded = false
+    var panelVisible = false
+    var openPanel: ((FlymeEdge.Kind) -> Unit)? = null
+    var toggleHover: (() -> Unit)? = null
+}
+
+/** HyperOS can replay DOWN/UP with the same down time when the launcher redirects a tap.
+ * A cancelled stream has no completed UP, so its replacement DOWN must still get through.
+ */
+internal class CompletedTouch {
+    private var device = 0
+    private var time = -1L
+
+    fun accept(deviceId: Int, downTime: Long, up: Boolean): Boolean {
+        if (downTime <= 0L) return true
+        if (time == downTime && device == deviceId) return false
+        if (up) {
+            device = deviceId
+            time = downTime
+        }
+        return true
+    }
 }
 
 /**
@@ -33,25 +59,44 @@ internal object GestureTouches {
     private const val KEEPS_TOUCHES = "MultiTaskSwitch"
 
     private val listeners = LinkedHashMap<String, (MotionEvent) -> Unit>()
+    private val failed = mutableSetOf<String>()
     private var monitor: Any? = null
 
     /** Kept, as nothing else holds on to it. */
     private var receiver: Any? = null
 
+    /** Only called once a deliberate edge gesture has crossed both direction and distance thresholds. */
+    fun claim(): Boolean {
+        val input = ReflectHelper.getFieldValue<Any>(monitor, "mInputMonitor") ?: return false
+        val pilfer = ReflectHelper.findMethodExactOrR8(input.javaClass, "pilferPointers") ?: return false
+        return runCatching { pilfer.invoke(input) }.onFailure {
+            if (failed.add("claim")) android.util.Log.w("HyperGO-Gesture", "Unable to claim gesture", it)
+        }.isSuccess
+    }
+
     /** @param listener `null` to stop listening */
     fun listen(owner: String, classLoader: ClassLoader, listener: ((MotionEvent) -> Unit)?) {
-        if (listener == null) listeners.remove(owner) else listeners[owner] = listener
-        if (listeners.isEmpty()) stop() else if (monitor == null) start(classLoader)
+        if (listener == null) {
+            listeners.remove(owner)
+            if (listeners.isEmpty()) stop()
+        } else {
+            if (monitor == null) start(classLoader)
+            listeners[owner] = listener
+        }
     }
 
     private fun start(classLoader: ClassLoader) {
+        val completed = CompletedTouch()
         val monitorCls = classLoader.loadClass("com.android.systemui.shared.system.InputMonitorCompat")
         val listenerCls = classLoader.loadClass("com.android.systemui.shared.system.InputChannelCompat\$InputEventListener")
         val listener = Proxy.newProxyInstance(classLoader, arrayOf(listenerCls)) { proxy, method, args ->
             when (method.name) {
                 "onInputEvent" -> {
                     (args?.getOrNull(0) as? MotionEvent)?.let { event ->
-                        for (each in listeners.values.toList()) runCatching { each(event) }
+                        if (!completed.accept(event.deviceId, event.downTime, event.actionMasked == MotionEvent.ACTION_UP)) return@let
+                        for ((name, each) in listeners.entries.toList()) runCatching { each(event) }.onFailure {
+                            if (failed.add(name)) android.util.Log.w("HyperGO-Gesture", "Touch callback failed: $name", it)
+                        }
                     }
                     null
                 }
@@ -64,8 +109,12 @@ internal object GestureTouches {
         val created = monitorCls.getDeclaredConstructor(String::class.java, Int::class.javaPrimitiveType)
             .apply { isAccessible = true }
             .newInstance("hypergo-gestures-$KEEPS_TOUCHES", Display.DEFAULT_DISPLAY)
-        monitor = created
         receiver = ReflectHelper.invokeMethod(created, "getInputReceiver", Looper.getMainLooper(), Choreographer.getInstance(), listener)
+        if (receiver == null) {
+            ReflectHelper.invokeMethod(created, "dispose")
+            error("Gesture input receiver unavailable")
+        }
+        monitor = created
     }
 
     private fun stop() {

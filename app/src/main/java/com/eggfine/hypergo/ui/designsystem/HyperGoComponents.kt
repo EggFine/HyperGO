@@ -117,6 +117,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.eggfine.hypergo.R
@@ -496,6 +497,7 @@ internal fun BottomBarWithFloatingBar(
 fun HyperGoSubPageScaffold(
     title: String,
     onBack: () -> Unit,
+    flymeStyle: Boolean = false,
     onRestartClick: (() -> Unit)? = null,
     restartTargets: List<RestartTarget> = emptyList(),
     onSelectRestartTarget: ((RestartTarget) -> Unit)? = null,
@@ -509,6 +511,10 @@ fun HyperGoSubPageScaffold(
     bottomFloatingBar: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues, Modifier) -> Unit
 ) {
+    if (flymeStyle) {
+        FlymeScaffold(title, onBack, onPin, isPinned, onShare, onResetPage, restartTargets, onSelectRestartTarget, bottomFloatingBar, content)
+        return
+    }
     val hasRestartAction = (restartTargets.isNotEmpty() && onSelectRestartTarget != null) || onRestartClick != null
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
@@ -1088,6 +1094,10 @@ fun HyperGoActionItem(
     highlighted: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
+    if (LocalFlymeControls.current) {
+        FlymeAction(title, trailingText?.ifEmpty { null } ?: summary, trailingContent, onClick)
+        return
+    }
     val currentHighlighted = LocalHighlightedItemTitle.current
     val effectiveHighlight = highlighted || (currentHighlighted != null && currentHighlighted == title)
 
@@ -1478,6 +1488,22 @@ fun HyperGoModalDialog(
     content: (@Composable ColumnScope.() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null
 ) {
+    if (LocalFlymeControls.current) {
+        FlymeSheet(show, title, onDismissRequest) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                if (!summary.isNullOrBlank()) {
+                    FlymeDialogText(summary, Modifier.padding(horizontal = 4.dp), LocalHyperGoColors.current.secondaryText, 15.sp, 23.sp)
+                    if (content != null) Spacer(Modifier.height(24.dp))
+                }
+                content?.invoke(this)
+                if (actions != null) {
+                    Spacer(Modifier.height(if (content != null) 24.dp else 38.dp))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), content = actions)
+                }
+            }
+        }
+        return
+    }
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             OverlayDialog(
@@ -1557,6 +1583,10 @@ fun HyperGoDialogButton(
     isDestructive: Boolean = false,
     enabled: Boolean = true
 ) {
+    if (LocalFlymeControls.current) {
+        FlymePanelButton(text, onClick, modifier, isPrimary, isDestructive, enabled)
+        return
+    }
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             val colors = when {
@@ -1627,6 +1657,10 @@ fun HyperGoDialogTextField(
     singleLine: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    if (LocalFlymeControls.current) {
+        FlymePanelInput(value, onValueChange, placeholder, keyboardOptions, keyboardActions, singleLine, modifier)
+        return
+    }
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             MiuixTextField(
@@ -1706,6 +1740,7 @@ fun HyperGoSliderItem(
     onValueChangeFinished: (Float) -> Unit
 ) {
     val currentUiStyle = LocalUiStyle.current
+    val flyme = LocalFlymeControls.current
     val haptic = LocalHapticFeedback.current
 
     var sliderPos by remember {
@@ -1756,7 +1791,7 @@ fun HyperGoSliderItem(
         val clamped = rawNext.coerceIn(valueRange.start, valueRange.endInclusive)
         sliderPos = clamped
         val stepNow = clamped.roundToInt()
-        if (stepNow != lastHapticStep && currentUiStyle == UiStyle.NATIVE) {
+        if (stepNow != lastHapticStep && currentUiStyle == UiStyle.NATIVE && !flyme) {
             lastHapticStep = stepNow
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
@@ -1778,7 +1813,17 @@ fun HyperGoSliderItem(
         onValueChangeFinished(finalVal)
     }
 
-    when (LocalUiStyle.current) {
+    if (LocalFlymeControls.current) {
+        FlymeSeekBar(
+            title, sliderPos, valueRange, keepValueOrder(valueLabel(sliderPos)),
+            enabled, effectiveHighlight, handleDragChange, handleDragFinished, openExactInput,
+            if (enabled && canReset && resetTarget != null) ({
+                sliderPos = resetTarget.coerceIn(valueRange)
+                onLiveValueChange?.invoke(sliderPos)
+                onValueChangeFinished(sliderPos)
+            }) else null
+        )
+    } else when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             SliderPreference(
                 value = sliderPos,

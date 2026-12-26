@@ -1,0 +1,391 @@
+package com.eggfine.hypergo.hook.rules.gesture
+
+import android.app.ActivityOptions
+import android.app.KeyguardManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.PixelFormat
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.Log
+import android.view.Display
+import android.view.Gravity
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import com.eggfine.hypergo.hook.core.*
+import com.eggfine.hypergo.hook.rules.framework.LIGHT_LAUNCH_ACTION
+import io.github.libxposed.api.XposedInterface
+import io.github.libxposed.api.XposedModule
+import java.util.concurrent.Executors
+
+/** One main-display monitor for the corners, launcher index and temporary windows. */
+class FlymeGestureStrategy : HookStrategy {
+    override val id = "flyme_gestures"
+    override val targetPackage = "com.android.systemui"
+    override fun isEnabled(config: HookConfigStore) = config.moduleEnabled
+
+    private val main = Handler(Looper.getMainLooper())
+    private val worker = Executors.newSingleThreadExecutor { Thread(it, "HyperGO-shelf").apply { isDaemon = true } }
+    private val edge = FlymeEdge()
+    private val cornerClaim = CornerClaim()
+    private lateinit var store: HookConfigStore
+    private lateinit var loader: ClassLoader
+    private lateinit var module: XposedModule
+    private lateinit var windows: FlymeWindows
+    private var context: Context? = null
+    private var registered = false
+    private var listening = false
+    private var apps = FlymeApps.EMPTY
+    private var generation = 0
+    private var panel: FlymePalette? = null
+    private var tracking = false
+    private var allowSelection = false
+    private var displayWidth = 0f
+    private var displayHeight = 0f
+    private var density = 1f
+    private val cfg get() = store.system.flymeForButtons
+    private val enabled get() = store.moduleEnabled && (cfg.windows || cfg.panels)
+
+    override fun install(module: XposedModule, classLoader: ClassLoader, config: HookConfigStore): List<XposedInterface.HookHandle> {
+        store = config
+        loader = classLoader
+        this.module = module
+        windows = FlymeWindows(module, loader, main) { cfg }
+        val handles = mutableListOf<XposedInterface.HookHandle>()
+        windows.install(handles)
+        notificationHook(handles)
+        GestureBars.openPanel = { kind ->
+            val ctx = context
+            if (enabled && ctx != null && usable(ctx) && apps.all.isNotEmpty()) {
+                hide(true)
+                val right = if (kind == FlymeEdge.Kind.CORNER) cfg.cornerSide == 2 else cfg.indexSide != 1
+                show(ctx, kind, right, 0f)
+                tracking = false
+            }
+        }
+        val handle = ReflectHelper.loadClassOrNull(loader, GestureBars.VIEW_CLASS, module) ?: return handles
+        ReflectHelper.findMethodExactOrR8(handle, "onAttachedToWindow")?.takeIf { it.declaringClass == handle }?.let { method ->
+            ReflectHelper.hookAfter(module, "${id}_attach", method) { chain, _ ->
+                val bar = chain.thisObject as? View ?: return@hookAfter
+                if (bar.display?.displayId != Display.DEFAULT_DISPLAY) return@hookAfter
+                GestureBars.views += bar
+                main.post {
+                    if (bar.isAttachedToWindow) {
+                        // The navigation bar may be backed by a 2019-only WindowContext.
+                        // Panels have their own window type and must use a matching token.
+                        if (context == null) {
+                            val display = bar.display ?: return@post
+                            context = runCatching {
+                                bar.context.applicationContext.createWindowContext(display, PANEL_TYPE, null)
+                            }.getOrElse { bar.context }
+                        }
+                        sync()
+                    }
+                }
+            }?.let(handles::add)
+        }
+        ReflectHelper.findMethodExactOrR8(handle, "onDetachedFromWindow")?.takeIf { it.declaringClass == handle }?.let { method ->
+            ReflectHelper.hookAfter(module, "${id}_detach", method) { _, _ ->
+                main.post {
+                    if (GestureBars.current == null) {
+                        shutdown()
+                        context = null
+                    }
+                }
+            }?.let(handles::add)
+        }
+        var last = cfg
+        config.addOnSystemChangeListener {
+            if (it.flymeForButtons != last) {
+                last = it.flymeForButtons
+                main.post { sync() }
+            }
+        }
+        var active = config.moduleEnabled
+        config.addOnChangeListener {
+            if (active != config.moduleEnabled) {
+                active = config.moduleEnabled
+                main.post { sync() }
+            }
+        }
+        return handles
+    }
+
+    private val signals = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                LIGHT_LAUNCH_ACTION -> if (enabled && cfg.light) {
+                    val task = intent.getIntExtra("task", -1)
+                    val app = intent.getStringExtra("app") ?: return
+                    if (task >= 0) windows.expect(app, task, intent.getBooleanExtra("free", false))
+                }
+                Intent.ACTION_SCREEN_OFF, CLOSE_DIALOGS -> {
+                    if (intent.action == CLOSE_DIALOGS &&
+                        cornerClaim.consumesClose(intent.getStringExtra("reason"), SystemClock.uptimeMillis())) return
+                    hide(true)
+                    windows.cancelTouch()
+                }
+                USER_SWITCHED -> { hide(true); windows.clear(); apps = FlymeApps.EMPTY; sync() }
+                else -> { hide(true); reload() }
+            }
+        }
+    }
+
+    private fun sync() {
+        val ctx = context ?: return
+        if (!enabled) return shutdown()
+        hide(true)
+        updateMetrics(ctx)
+        if (cfg.panels && apps.all.isEmpty()) reload()
+        if (!cfg.panels) { generation++; apps = FlymeApps.EMPTY }
+        runCatching {
+            windows.attach(ctx)
+            if (!listening) {
+                GestureTouches.listen(id, loader, ::touch)
+                listening = true
+            }
+            if (!registered) {
+                val app = ctx.applicationContext
+                app.registerReceiver(signals, IntentFilter().apply {
+                    addAction(Intent.ACTION_SCREEN_OFF)
+                    addAction(CLOSE_DIALOGS)
+                    addAction(Intent.ACTION_LOCALE_CHANGED)
+                    addAction(Intent.ACTION_CONFIGURATION_CHANGED)
+                    addAction(USER_SWITCHED)
+                    addAction(LIGHT_LAUNCH_ACTION)
+                }, "android.permission.STATUS_BAR_SERVICE", main, Context.RECEIVER_NOT_EXPORTED)
+                // LoadedApk requires the exact same scheduler for both filters of one receiver.
+                registered = true
+                app.registerReceiver(signals, IntentFilter().apply {
+                    addAction(Intent.ACTION_PACKAGE_ADDED)
+                    addAction(Intent.ACTION_PACKAGE_REMOVED)
+                    addAction(Intent.ACTION_PACKAGE_CHANGED)
+                    addDataScheme("package")
+                }, null, main, Context.RECEIVER_NOT_EXPORTED)
+            }
+            if (!cfg.windows) windows.clear() else windows.cancelTouch()
+        }.onFailure {
+            Log.w(TAG, "Gesture initialization failed", it)
+            HookLogger.warn(module, "flyme_gestures_unavailable", "id=$id", it)
+        }
+    }
+
+    private fun updateMetrics(ctx: Context) {
+        val metrics = ctx.resources.displayMetrics
+        val bounds = runCatching { ctx.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds }.getOrNull()
+        density = metrics.density
+        displayWidth = (bounds?.width() ?: metrics.widthPixels) / density
+        displayHeight = (bounds?.height() ?: metrics.heightPixels) / density
+    }
+
+    private fun reload() {
+        val window = context ?: return
+        updateMetrics(window)
+        val ctx = window.applicationContext ?: window
+        if (!enabled || !cfg.panels) return
+        val ticket = ++generation
+        worker.execute {
+            val catalog = runCatching { FlymeApps.load(ctx) }.getOrElse {
+                Log.w(TAG, "Launcher catalog load failed", it)
+                HookLogger.warn(module, "flyme_apps_unavailable", "id=$id", it)
+                return@execute
+            }
+            main.post {
+                if (ticket == generation && enabled) {
+                    apps = catalog
+                }
+            }
+        }
+    }
+
+    private fun shutdown() {
+        generation++
+        hide(true)
+        apps = FlymeApps.EMPTY
+        windows.clear()
+        GestureTouches.listen(id, loader, null)
+        listening = false
+        if (registered) runCatching { context?.applicationContext?.unregisterReceiver(signals) }
+        registered = false
+    }
+
+    private fun usable(ctx: Context) =
+        ctx.getSystemService(PowerManager::class.java)?.isInteractive == true &&
+            ctx.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false &&
+            !GestureBars.oneHanded
+
+    private fun touch(e: MotionEvent) {
+        val ctx = context ?: return
+        // GestureTouches owns an input channel for the default display only.
+        if (!enabled || !e.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)) return
+        val type = e.actionMasked
+        if (type == MotionEvent.ACTION_DOWN) cornerClaim.clear()
+        if (e.pointerCount > 1 || type == MotionEvent.ACTION_CANCEL) {
+            if (tracking || edge.pending != null) hide(true)
+            windows.cancelTouch()
+            return
+        }
+        if (panel != null) {
+            if (tracking) {
+                if (type == MotionEvent.ACTION_DOWN) { hide(true); return }
+                if (allowSelection) panel?.track(e.rawX, e.rawY, type == MotionEvent.ACTION_UP, opening = true)
+                else if (type == MotionEvent.ACTION_UP) hide(false)
+                if (type == MotionEvent.ACTION_UP) tracking = false
+            }
+            return
+        }
+        if (windows.observe(e)) { edge.cancel(); return }
+        val physical = store.system.flyme
+        if (!physical.panels || apps.all.isEmpty()) return
+        val d = density
+        when (type) {
+            MotionEvent.ACTION_DOWN -> {
+                edge.cancel()
+                val x = e.rawX / d
+                if (minOf(x, displayWidth - x) > maxOf(cfg.cornerSize, cfg.edgeWidth)) return
+                if (usable(ctx)) edge.begin(x, e.rawY / d, displayWidth, displayHeight, physical) { apps.onHome(ctx) }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val kind = edge.move(e.rawX / d, e.rawY / d) ?: return
+                if (GestureBars.heldSince == e.downTime || !usable(ctx)) return
+                if (kind == FlymeEdge.Kind.INDEX && !apps.onHome(ctx)) return
+                val claimed = GestureTouches.claim()
+                if (claimed && kind == FlymeEdge.Kind.CORNER) cornerClaim.mark(SystemClock.uptimeMillis())
+                windows.cancelTouch()
+                show(ctx, kind, edge.right, e.rawY)
+                // Never launch an app from a gesture we don't own.
+                allowSelection = claimed
+            }
+            MotionEvent.ACTION_UP -> edge.cancel()
+        }
+    }
+
+    private val dismiss = Runnable { hide(false) }
+
+    private fun show(ctx: Context, kind: FlymeEdge.Kind, right: Boolean, y: Float) {
+        val view = FlymePalette(ctx)
+        val params = WindowManager.LayoutParams(-1, -1, PANEL_TYPE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT).apply {
+            gravity = Gravity.TOP or Gravity.START
+            title = "HyperGO-Gestures"
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            setFitInsetsTypes(0)
+        }
+        view.onPick = { app, small, x, top ->
+            if (panel === view) {
+                hide(false)
+                if (enabled && usable(ctx)) openApp(ctx, app, small, x, top)
+            }
+        }
+        view.onDismiss = { if (panel === view) hide(false) }
+        runCatching {
+            val wm = ctx.getSystemService(WindowManager::class.java)!!
+            // Blur the window underneath, never the icons or the alphabet drawn by this view.
+            if (wm.isCrossWindowBlurEnabled) {
+                val maxRadius = (30f * density).toInt()
+                view.onIndexBlur = { progress ->
+                    val radius = (maxRadius * progress).toInt()
+                    if (view.isAttachedToWindow && params.blurBehindRadius != radius) {
+                        params.blurBehindRadius = radius
+                        params.flags = if (radius == 0) params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
+                            else params.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+                        runCatching { wm.updateViewLayout(view, params) }.onFailure { view.onIndexBlur = null }
+                    }
+                }
+            }
+            wm.addView(view, params)
+            panel = view
+            GestureBars.panelVisible = true
+            tracking = true
+            view.present(apps, cfg, kind, right, y)
+            main.postDelayed(dismiss, 12000L)
+        }.onFailure {
+            hide(true)
+            Log.w(TAG, "Cannot attach $kind panel", it)
+            HookLogger.warn(module, "flyme_panel_failed", "id=$id", it)
+        }
+    }
+
+    private fun hide(now: Boolean) {
+        cornerClaim.clear()
+        edge.cancel()
+        tracking = false
+        allowSelection = false
+        main.removeCallbacks(dismiss)
+        val view = panel ?: return
+        panel = null
+        GestureBars.panelVisible = false
+        val remove = Runnable { runCatching { view.context.getSystemService(WindowManager::class.java)?.removeViewImmediate(view) } }
+        if (now) remove.run() else {
+            view.dismiss(remove)
+        }
+    }
+
+    private fun openApp(ctx: Context, app: PanelApp, small: Boolean, x: Int, y: Int) {
+        val intent = Intent.makeMainActivity(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        val options = if (small) options(ctx, app.pkg) else null
+        runCatching {
+            val anchor = GestureBars.current
+            val animation = anchor?.let {
+                val pos = IntArray(2).also(it::getLocationOnScreen)
+                val icon = (cfg.iconSize * it.resources.displayMetrics.density).toInt()
+                ActivityOptions.makeScaleUpAnimation(it, x - pos[0] - icon / 2, y - pos[1] - icon / 2, icon, icon)
+            }
+            if (options != null && animation != null) options.update(animation)
+            ctx.startActivity(intent, (options ?: animation)?.toBundle())
+            if (options != null) windows.expect(app.pkg)
+        }.onFailure { HookLogger.warn(module, "flyme_open_failed", "small=$small", it) }
+    }
+
+    private fun options(ctx: Context, pkg: String): ActivityOptions? {
+        val util = ReflectHelper.loadClassOrNull(loader, "android.util.MiuiMultiWindowUtils") ?: return null
+        val options = ReflectHelper.invokeStaticMethod(util, "getActivityOptions", ctx, pkg, true) as? ActivityOptions ?: return null
+        if (cfg.windowScale > 0) {
+            ReflectHelper.invokeMethod(ReflectHelper.invokeMethod(options, "getActivityOptionsInjector"),
+                "setFreeformScale", cfg.windowScale / 100f)
+        }
+        return options
+    }
+
+    /** Limit the override to the synchronous notification click path. Never resend a PendingIntent. */
+    private fun notificationHook(handles: MutableList<XposedInterface.HookHandle>) {
+        val cls = ReflectHelper.loadClassOrNull(loader, "com.android.systemui.statusbar.phone.StatusBarNotificationActivityStarter") ?: return
+        val starter = ReflectHelper.findMethodByNameOrR8(cls, "startNotificationIntentPublic", 7) ?: return
+        val util = ReflectHelper.loadClassOrNull(loader, "android.util.MiuiMultiWindowUtils") ?: return
+        val getOptions = ReflectHelper.findMethodExactOrR8(util, "getActivityOptions", Context::class.java, String::class.java) ?: return
+        val owner = ThreadLocal<String>()
+        ReflectHelper.hookSafe(module, "flyme_notification_start", starter) { chain ->
+            val pending = chain.getArg(0) as? PendingIntent
+            if (enabled && cfg.light && pending?.isActivity == true) {
+                owner.set(pending.creatorPackage)
+                try { chain.proceed() } finally { owner.remove() }
+            } else chain.proceed()
+        }?.let(handles::add)
+        ReflectHelper.hookSafe(module, "flyme_notification_options", getOptions) { chain ->
+            val pkg = owner.get() ?: return@hookSafe chain.proceed()
+            val ctx = context ?: return@hookSafe chain.proceed()
+            if (chain.getArg(1) != pkg || !usable(ctx)) return@hookSafe chain.proceed()
+            val choice = cfg.choose(targetPackage, pkg, WindowScene.NOTIFICATION)
+            if (choice == WindowChoice.SYSTEM) return@hookSafe chain.proceed()
+            val opts = options(ctx, pkg) ?: return@hookSafe chain.proceed()
+            main.post { windows.expect(pkg, free = choice == WindowChoice.FREE) }
+            opts
+        }?.let(handles::add)
+    }
+
+    internal companion object {
+        private const val TAG = "HyperGO-Gesture"
+        private const val USER_SWITCHED = "android.intent.action.USER_SWITCHED"
+        private const val CLOSE_DIALOGS = "android.intent.action.CLOSE_SYSTEM_DIALOGS"
+        // TYPE_NAVIGATION_BAR_PANEL, provided by the system navigation process.
+        const val PANEL_TYPE = 2024
+    }
+}

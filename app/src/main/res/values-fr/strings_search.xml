@@ -244,4 +244,7 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit recréer reconstruire cache vider génération epoch recreer generation diagnostic</string>
     <string name="search_kw_eng_native_home_probe">zéro sans dex lanceur natif native sonde hypergo_native_probe disjoncteur zero complet diagnostic</string>
     <string name="search_kw_eng_native_home_fuse_clear">lanceur disjoncteur fusible hypergo_native_fuse réarmer réinitialiser correctif rearmer reinitialiser natif diagnostic</string>
+    <string name="search_kw_mback">mBack Flyme Meizu barre de navigation retour appui long accueil</string>
+    <string name="search_kw_flyme">Flyme Meizu fenêtres index coins</string>
+    <string name="search_kw_alive">flyme fond animé planète visage bulles musique fleur photo texte écran verrouillé</string>
 </resources>

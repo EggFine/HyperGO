@@ -102,6 +102,54 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(notifPlainIcons = v) }
         ),
         SearchableFeature(
+            id = "flyme_suite",
+            titleRes = R.string.fly_title,
+            keywordsRes = R.string.search_kw_flyme,
+            targetPage = HyperGoSubPage.FLYME
+        ),
+        SearchableFeature(
+            id = "alive_wallpaper",
+            titleRes = R.string.alive_title,
+            keywordsRes = R.string.search_kw_alive,
+            targetPage = HyperGoSubPage.FLYME_ALIVE
+        ),
+        SearchableFeature(
+            id = "fly_corner",
+            titleRes = R.string.fly_corner,
+            targetPage = HyperGoSubPage.FLYME,
+            getSystemBool = { it.flyme.corners },
+            setSystemBool = { c, v -> c.copy(flyme = c.flyme.copy(corners = v)) }
+        ),
+        SearchableFeature(
+            id = "fly_index",
+            titleRes = R.string.fly_index,
+            targetPage = HyperGoSubPage.FLYME,
+            getSystemBool = { it.flyme.index },
+            setSystemBool = { c, v -> c.copy(flyme = c.flyme.copy(index = v)) }
+        ),
+        SearchableFeature(
+            id = "fly_light",
+            titleRes = R.string.fly_light,
+            targetPage = HyperGoSubPage.FLYME,
+            getSystemBool = { it.flyme.light },
+            setSystemBool = { c, v -> c.copy(flyme = c.flyme.copy(light = v)) }
+        ),
+        SearchableFeature(
+            id = "fly_hover",
+            titleRes = R.string.fly_hover,
+            targetPage = HyperGoSubPage.FLYME,
+            getSystemBool = { it.flyme.hover },
+            setSystemBool = { c, v -> c.copy(flyme = c.flyme.copy(hover = v)) }
+        ),
+        SearchableFeature(
+            id = "nav_mback",
+            titleRes = R.string.mback_title,
+            keywordsRes = R.string.search_kw_mback,
+            targetPage = HyperGoSubPage.FLYME,
+            getSystemBool = { it.gestureNav.mBackEnabled },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(mBackEnabled = v)) }
+        ),
+        SearchableFeature(
             id = "gesture_bar_lift",
             titleRes = R.string.gesture_bar_lift,
             keywordsRes = R.string.search_kw_gesture_bar_lift,

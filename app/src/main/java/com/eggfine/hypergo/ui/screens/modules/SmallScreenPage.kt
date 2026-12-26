@@ -50,19 +50,21 @@ fun SmallScreenPage(
     onUpdate: UpdateSystem
 ) {
     val mode = config.oneHanded
-    HyperGoPageList(contentPadding, modifier, pinned = { SmallScreenPreview(mode) }) {
+    HyperGoPageList(contentPadding, modifier, pinned = { SmallScreenPreview(mode, config.flyme.takeIf { it.hover }?.drop ?: 0) }) {
         item {
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.small_screen),
-                    summary = stringResource(R.string.small_screen_summary),
-                    checked = mode.enabled,
-                    onCheckedChange = { v -> onUpdate.oneHanded { it.copy(enabled = v) } }
+                    summary = stringResource(if (config.flyme.hover) R.string.fly_hover_hint else R.string.small_screen_summary),
+                    checked = mode.enabled && !config.flyme.hover,
+                    onCheckedChange = { v ->
+                        onUpdate { it.copy(oneHanded = it.oneHanded.copy(enabled = v), flyme = it.flyme.copy(hover = false)) }
+                    }
                 )
             }
             Spacer(Modifier.height(6.dp))
         }
-        if (!mode.enabled) return@HyperGoPageList
+        if (!mode.enabled || config.flyme.hover) return@HyperGoPageList
 
         item {
             HyperGoCard {
@@ -137,16 +139,17 @@ private val PHONE_HEIGHT = 226.dp
 
 /** Phones with the small screen in their corners. */
 @Composable
-private fun SmallScreenPreview(mode: OneHandedConfig) {
+internal fun SmallScreenPreview(mode: OneHandedConfig, drop: Int = 0) {
     val isDark = LocalIsDarkTheme.current
-    val scale by animateFloatAsState(if (mode.enabled) mode.scale / 100f else 1f, label = "scale")
+    val scale by animateFloatAsState(if (mode.enabled && drop == 0) mode.scale / 100f else 1f, label = "scale")
+    val offset by animateFloatAsState(drop / 100f, label = "hover")
     val side by animateFloatAsState(if (mode.side == OneHandedConfig.SIDE_LEFT) 0f else 1f, label = "side")
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(PHONE_WIDTH, PHONE_HEIGHT).clearAndSetSemantics {}) { phone(mode, scale, side, isDark) }
+        Canvas(Modifier.size(PHONE_WIDTH, PHONE_HEIGHT).clearAndSetSemantics {}) { phone(mode, scale, side, isDark, offset) }
     }
 }
 
-private fun DrawScope.phone(mode: OneHandedConfig, scale: Float, side: Float, isDark: Boolean) {
+private fun DrawScope.phone(mode: OneHandedConfig, scale: Float, side: Float, isDark: Boolean, drop: Float) {
     val radius = size.width * 0.15f
     val outline = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(radius))) }
     clipPath(outline) {
@@ -158,7 +161,7 @@ private fun DrawScope.phone(mode: OneHandedConfig, scale: Float, side: Float, is
         // The preview is about a quarter as wide as a phone.
         val margin = mode.marginDp * size.width / 375f * ((1f - scale) / (1f - mode.scale / 100f)).coerceIn(0f, 1f)
         val screen = Size(size.width * scale, size.height * scale)
-        val at = Offset(margin + (size.width - screen.width - margin * 2f) * side, size.height - screen.height - margin)
+        val at = Offset(margin + (size.width - screen.width - margin * 2f) * side, size.height - screen.height - margin + drop * size.height)
         val page = if (isDark) Color(0xFF17181C) else Color(0xFFF7F7F9)
         val card = if (isDark) Color(0xFF2A2C32) else Color.White
         val ink = if (isDark) Color(0xFFE6E8EE) else Color(0xFF2A2D34)
@@ -176,7 +179,7 @@ private fun DrawScope.phone(mode: OneHandedConfig, scale: Float, side: Float, is
             box(card, 0.07f, y, 0.86f, 0.11f, 0.07f)
             box(ink.copy(alpha = 0.45f), 0.14f, y + 0.047f, 0.34f - i % 2 * 0.08f, 0.016f, 0.02f)
         }
-        box(ink.copy(alpha = 0.6f), 0.34f, 0.975f, 0.32f, 0.009f, 0.02f)
+        box(ink.copy(alpha = 0.6f), 0.3925f, 0.975f - drop, 0.215f, 0.009f, 0.02f)
     }
     drawPath(outline, (if (isDark) Color.White else Color.Black).copy(alpha = 0.16f), style = Stroke(1.5.dp.toPx()))
 }

@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -30,11 +32,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.designsystem.HyperGoMiuixIcons
@@ -49,6 +53,7 @@ internal val HomeCategory.picture: (@Composable (StatusBarConfig) -> Unit)?
         HomeCategory.HYPERISLAND -> { _ -> IslandPicture() }
         HomeCategory.HOME_GESTURES -> { _ -> HomeScreenPicture() }
         HomeCategory.NOTIF_CONTROL_CENTER -> { _ -> ControlCenterPicture() }
+        HomeCategory.FLYME -> { _ -> FlymePicture() }
         else -> null
     }
 
@@ -114,6 +119,35 @@ private fun HomeScreenPicture() = PhoneEdge(isTop = false) {
             .padding(bottom = 5.dp)
             .size(52.dp, 3.5.dp)
             .background(MiuixTheme.colorScheme.onSurface, RoundedCornerShape(2.dp))
+    )
+}
+
+@Composable
+private fun FlymePicture() = PhoneEdge(isTop = false) {
+    val colors = MiuixTheme.colorScheme
+    // The same lower edge as the home screen, with corner shortcuts and the Flyme balloon.
+    @Composable
+    fun Shortcut(icon: ImageVector, left: Dp, bottom: Dp, selected: Boolean = false) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = left, y = -bottom)
+                .size(17.dp)
+                .background(if (selected) colors.primary else colors.onSurface.copy(alpha = .09f), RoundedCornerShape(6.dp)),
+            contentAlignment = Alignment.Center
+        ) { Symbol(icon, 12.dp, if (selected) colors.onPrimary else colors.onSurface) }
+    }
+    Shortcut(HyperGoMiuixIcons.Phone, 5.dp, 31.dp)
+    Shortcut(HyperGoMiuixIcons.Messages, 22.dp, 22.dp, selected = true)
+    Shortcut(HyperGoMiuixIcons.Camera, 30.dp, 4.dp)
+    Image(
+        painter = painterResource(R.drawable.flyme_balloon),
+        contentDescription = null,
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 12.dp).size(32.dp, 38.dp)
+    )
+    Spacer(
+        Modifier.align(Alignment.BottomCenter).padding(horizontal = 50.dp).padding(bottom = 5.dp)
+            .size(32.dp, 3.dp).background(colors.onSurface, RoundedCornerShape(2.dp))
     )
 }
 

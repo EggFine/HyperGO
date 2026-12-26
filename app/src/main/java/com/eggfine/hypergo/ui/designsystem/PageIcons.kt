@@ -148,6 +148,9 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.HOME_GESTURES -> MiuixIcons.Symbol.HomeScreen
         HyperGoSubPage.NOTIF_CONTROL_CENTER -> MiuixIcons.Symbol.ControlCenter
         HyperGoSubPage.GESTURE_BAR -> MiuixIcons.Symbol.PhoneBackupRestore
+        HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
+        HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
+        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE -> MiuixIcons.Symbol.Compass
         HyperGoSubPage.BACK_GESTURE -> MiuixIcons.Symbol.Reset
         HyperGoSubPage.SMALL_SCREEN -> MiuixIcons.Symbol.SmallWindowFold
         HyperGoSubPage.RECENTS -> MiuixIcons.Symbol.RecentTasks
@@ -211,6 +214,9 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.HOME_GESTURES -> Icons.Rounded.Swipe
         HyperGoSubPage.NOTIF_CONTROL_CENTER -> Icons.Rounded.Notifications
         HyperGoSubPage.GESTURE_BAR -> Icons.Rounded.Smartphone
+        HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
+        HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
+        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE -> Icons.Rounded.TouchApp
         HyperGoSubPage.BACK_GESTURE -> Icons.Rounded.SwipeLeft
         HyperGoSubPage.SMALL_SCREEN -> Icons.Rounded.PictureInPicture
         HyperGoSubPage.RECENTS -> Icons.Rounded.ViewCarousel

@@ -53,8 +53,7 @@ fun PinSheet(
                 .weight(1f, fill = false)
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp)
         ) {
-            // The other pages are on the home page anyway.
-            if (page in HomeCategory.innerPages) {
+            if (page in HomeCategory.shortcutPages) {
                 item(key = "page") {
                     val item = PinnedItem.Page(page)
                     CheckRow(

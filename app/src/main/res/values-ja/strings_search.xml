@@ -244,4 +244,7 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 再構築 キャッシュ 消去 クリア 世代 epoch 診断</string>
     <string name="search_kw_eng_native_home_probe">ゼロdex zero dex ランチャー ネイティブ プローブ hypergo_native_probe ブレーカー ヒューズ ネイティブプローブログ全体 診断</string>
     <string name="search_kw_eng_native_home_fuse_clear">ランチャー ブレーカー ヒューズ hypergo_native_fuse リセット 解除 パッチ ネイティブブレーカー 診断</string>
+    <string name="search_kw_mback">mBack Flyme Meizu ジェスチャーバー タップ 戻る ホーム 長押し</string>
+    <string name="search_kw_flyme">Flyme Meizu 小窓 索引 片手</string>
+    <string name="search_kw_alive">flyme ライブ壁紙 惑星 横顔 バブル ラムネ 音楽 花 写真 文字 ロック画面</string>
 </resources>
