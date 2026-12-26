@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Center large notification clock</string>
     <string name="center_shade_clock_summary">In portrait, center the date above the time in the notification shade</string>
+    <string name="shade_clock_size">Notification shade clock size</string>
+    <string name="shade_clock_size_summary">The clock shrinks to fit when space is limited</string>
     <string name="custom_status_bar_clock">Custom status bar clock</string>
     <string name="advanced_mode">Custom time format</string>
     <string name="advanced_mode_summary">Enter the time and date formats yourself</string>

@@ -1,7 +1,9 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
 import android.content.res.Configuration
+import android.graphics.Rect
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.TextView
@@ -18,36 +20,87 @@ internal class CenteredShadeClock(
     private val date: TextView,
     private val carrier: ViewGroup?,
     private val privacy: View?
-) : View.OnLayoutChangeListener {
+) : View.OnLayoutChangeListener, View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
     private val watched = buildList {
-        addAll(listOfNotNull(header, clock, date, carrier, privacy))
-        if (carrier != null) for (i in 0 until carrier.childCount) add(carrier.getChildAt(i))
+        addAll(listOfNotNull(header, clock, date, privacy))
+        fun watch(view: View) {
+            add(view)
+            if (view is ViewGroup) for (i in 0 until view.childCount) watch(view.getChildAt(i))
+        }
+        if (carrier != null) watch(carrier)
     }
+    private val position = IntArray(2)
+    private var observer: ViewTreeObserver? = null
+    private var dirty = true
     private var placement: ShadeClockLayout? = null
     private var progress = 0f
+    private var size = 1f
+    private var inkOffset = 0f
+    var released = false
+        private set
     private val timeOffset = Offset(clock)
     private val dateOffset = Offset(date)
     private val carrierOffset = carrier?.let(::Offset)
-    private var failed = false
 
     init {
-        measure()
         watched.forEach { it.addOnLayoutChangeListener(this) }
+        header.addOnAttachStateChangeListener(this)
     }
 
-    /** Recompute only on layout, e.g. after a time, font, orientation or carrier change. */
     override fun onLayoutChange(
         v: View, l: Int, t: Int, r: Int, b: Int, oldL: Int, oldT: Int, oldR: Int, oldB: Int
     ) {
-        if (failed) return
+        // SystemUI changes the time from fixed height to wrap_content halfway through expansion.
+        // Wait for the entire header (including the carrier children) to finish layout.
+        dirty = true
+    }
+
+    override fun onViewAttachedToWindow(v: View) {
+        dirty = true
+        update()
+    }
+
+    override fun onViewDetachedFromWindow(v: View) = release()
+
+    private fun stopObserving() {
+        observer?.takeIf { it.isAlive }?.removeOnPreDrawListener(this)
+        observer = null
+    }
+
+    override fun onPreDraw(): Boolean {
+        if (released || progress <= .5f) return true
         runCatching {
-            measure()
-            update(progress)
+            if (dirty) {
+                dirty = false
+                measure()
+            }
+            // Folme can write the original position after onExpansionChanged returned.
+            // A steady frame neither measures the views nor requests another layout.
+            applyPosition()
         }.onFailure {
-            failed = true
             release()
             HookLogger.debug { "event=shade_clock_layout_failed reason=${it.javaClass.simpleName}" }
         }
+        return true
+    }
+
+    fun update(expansion: Float = progress, scale: Float = size) {
+        if (released) return
+        if (scale != size || (progress <= .5f && expansion > .5f) || (progress < 1f && expansion >= 1f)) {
+            dirty = true
+        }
+        progress = expansion
+        size = scale
+        if (expansion <= .5f) {
+            stopObserving()
+            restore()
+            return
+        }
+        if (!header.isAttachedToWindow) return
+        if (observer?.isAlive != true) {
+            observer = header.viewTreeObserver.also { it.addOnPreDrawListener(this) }
+        }
+        if (dirty) header.invalidate() else applyPosition()
     }
 
     private fun measure() {
@@ -61,38 +114,70 @@ internal class CenteredShadeClock(
         val topInset = header.rootWindowInsets?.getInsetsIgnoringVisibility(
             WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
         )?.top ?: 0
+        header.getLocationInWindow(position)
+        val top = maxOf(header.paddingTop, topInset - position[1])
         fun View.occupied() = isVisible && width > 0 && height > 0
         val labels = buildList {
-            if (carrier != null && carrier.occupied()) {
-                for (i in 0 until carrier.childCount) {
-                    val label = carrier.getChildAt(i)
-                    if (label.occupied()) add(ShadeClockLayout.Box(
-                        carrier.left + label.left, carrier.top + label.top, label.width, label.height
-                    ))
+            // MiuiCarrierTextLayout is measured EXACTLY to all space after the date. Only
+            // its visible TextViews and separator occupy that space, even on a single SIM.
+            fun collect(view: View, x: Int, y: Int) {
+                if (!view.occupied()) return
+                val left = x + view.left
+                val top = y + view.top
+                if (view is ViewGroup) {
+                    for (i in 0 until view.childCount) collect(view.getChildAt(i), left, top)
+                } else if (view !is TextView || view.text.isNotBlank()) {
+                    add(ShadeClockLayout.Box(left, top, view.width, view.height))
                 }
             }
+            if (carrier != null) collect(carrier, 0, 0)
         }
+        val time = timeBox(density)
+        inkOffset = time.centerY - (clock.top + clock.height * .5f)
         placement = ShadeClockLayout.fit(
-            header.width, maxOf(header.paddingTop, topInset), header.height - header.paddingBottom,
-            maxOf(header.paddingLeft, header.paddingRight), 2f * density, clock.box(), date.box(),
-            header.layoutDirection == View.LAYOUT_DIRECTION_RTL, labels, privacy?.takeIf { it.occupied() }?.box()
+            header.width, top, header.height - header.paddingBottom,
+            maxOf(header.paddingLeft, header.paddingRight), 2f * density, time, date.box(),
+            header.layoutDirection == View.LAYOUT_DIRECTION_RTL, labels,
+            privacy?.takeIf { it.occupied() }?.box(), size
         )
+        HookLogger.debug {
+            "event=shade_clock_layout size=${header.width}x${header.height} top=$top time=$time " +
+                "date=${date.box()} carriers=${labels.size} placed=${placement != null}"
+        }
+    }
+
+    // The 64dp container includes large font padding. Reserve the actual digits plus a
+    // breathing margin without changing the text size that SystemUI animates.
+    private fun timeBox(density: Float): ShadeClockLayout.Box {
+        val text = clock.text
+        if (clock.lineCount != 1 || clock.baseline < 0 || text.isNullOrBlank()) return clock.box()
+        val ink = Rect()
+        clock.paint.getTextBounds(text.toString(), 0, text.length, ink)
+        val pad = kotlin.math.ceil(2f * density).toInt()
+        val top = maxOf(0, clock.baseline + ink.top - pad)
+        val bottom = minOf(clock.height, clock.baseline + ink.bottom + pad)
+        if (ink.isEmpty || bottom <= top) return clock.box()
+        return ShadeClockLayout.Box(clock.left, clock.top + top, clock.width, bottom - top)
     }
 
     private fun View.box() = ShadeClockLayout.Box(left, top, width, height)
 
     /** SystemUI owns the expansion and shade-switch transforms. Add our offset to its
      * latest values. Real view properties move touch and accessibility bounds as well. */
-    fun update(expansion: Float = progress) {
-        progress = expansion
+    private fun applyPosition() {
+        val expansion = progress
         val target = placement
-        if (failed || target == null || expansion <= .5f) {
+        if (target == null) {
             restore()
             return
         }
         val timePart = ShadeClockLayout.progress(expansion, ShadeClockLayout.SWAP)
         val datePart = ShadeClockLayout.progress(expansion, .50f)
-        timeOffset.apply(target.time.x * timePart, target.time.y * timePart, 1f + (target.time.scale - 1f) * timePart)
+        val timeScale = 1f + (target.time.scale - 1f) * timePart
+        timeOffset.apply(
+            target.time.x * timePart,
+            target.time.y * timePart + inkOffset * (1f - timeScale), timeScale
+        )
         // Leave the host's Folme alpha intact. Move the date from below to above
         // at the instant it fades out rather than passing it across the digits.
         val fade = if (expansion < ShadeClockLayout.SWAP) {
@@ -106,7 +191,8 @@ internal class CenteredShadeClock(
         val edge = target.carrierEdge
         if (edge != null && carrier != null) {
             val correction = (edge - carrier.left - carrier.pivotX) * (1f - dateScale)
-            carrierOffset?.apply(correction, dateY, dateScale, fade)
+            val dy = if (expansion < ShadeClockLayout.SWAP) 0f else target.carrierDy
+            carrierOffset?.apply(correction, dateY + dy, dateScale, fade)
         } else carrierOffset?.reset()
     }
 
@@ -137,8 +223,8 @@ internal class CenteredShadeClock(
             lastSy = sy * factor
             lastAlpha = alpha * fade
             applied = true
-            view.translationX = lastX
-            view.translationY = lastY
+            if (view.translationX != lastX) view.translationX = lastX
+            if (view.translationY != lastY) view.translationY = lastY
             if (view.scaleX != lastSx) view.scaleX = lastSx
             if (view.scaleY != lastSy) view.scaleY = lastSy
             if (view.transitionAlpha != lastAlpha) view.transitionAlpha = lastAlpha
@@ -162,6 +248,10 @@ internal class CenteredShadeClock(
     }
 
     fun release() {
+        if (released) return
+        released = true
+        stopObserving()
+        header.removeOnAttachStateChangeListener(this)
         watched.forEach { it.removeOnLayoutChangeListener(this) }
         restore()
     }

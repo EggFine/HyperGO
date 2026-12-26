@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知中心大时钟居中</string>
     <string name="center_shade_clock_summary">竖屏下拉时，日期在上，时间在下</string>
+    <string name="shade_clock_size">通知中心大时钟大小</string>
+    <string name="shade_clock_size_summary">空间不足时自动缩小，避免遮挡日期和运营商</string>
     <string name="custom_status_bar_clock">自定义状态栏时钟</string>
     <string name="advanced_mode">自定义时间格式</string>
     <string name="advanced_mode_summary">自己填写时间和日期的格式</string>

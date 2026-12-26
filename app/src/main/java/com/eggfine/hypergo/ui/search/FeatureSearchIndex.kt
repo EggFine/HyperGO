@@ -332,6 +332,12 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.CLOCK
         ),
         SearchableFeature(
+            id = "shade_clock_size",
+            titleRes = R.string.shade_clock_size,
+            keywordsRes = R.string.search_kw_center_shade_clock,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
             id = "shade_date_format",
             titleRes = R.string.shade_date_format,
             keywordsRes = R.string.token_lunar,

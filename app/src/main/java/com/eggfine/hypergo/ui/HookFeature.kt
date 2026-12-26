@@ -18,7 +18,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "statusbar_region_sampling" to listOf(LAYOUT),
     "statusbar_stacked_mobile_icon" to listOf(STACKED_SIGNAL, NETWORK_TYPE),
     "statusbar_tap_gesture" to listOf(TAP_GESTURES),
-    "statusbar_row_layout" to listOf(LAYOUT),
+    "statusbar_row_layout" to listOf(LAYOUT, CLOCK),
     "statusbar_icon_extras" to listOf(DUAL_ROW, BATTERY_INFO),
     "statusbar_wifi_icon" to listOf(WIFI),
     "systemui_gesture_and_nav" to listOf(GESTURE_BAR, BACK_GESTURE, RECENTS),

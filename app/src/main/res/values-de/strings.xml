@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Große Uhr in der Benachrichtigungsleiste zentrieren</string>
     <string name="center_shade_clock_summary">Im Hochformat stehen Datum und Uhrzeit mittig untereinander, das Datum oben</string>
+    <string name="shade_clock_size">Uhrgröße in der Benachrichtigungsleiste</string>
+    <string name="shade_clock_size_summary">Bei Platzmangel wird die Uhr automatisch verkleinert</string>
     <string name="custom_status_bar_clock">Statusleistenuhr anpassen</string>
     <string name="advanced_mode">Zeitformat anpassen</string>
     <string name="advanced_mode_summary">Formate für Uhrzeit und Datum selbst eingeben</string>

@@ -23,6 +23,7 @@ object PrefKeys {
 
     // === 1.1 Clock & Variable Font ===
     const val CENTER_SHADE_CLOCK = "sb_center_shade_clock"
+    const val CENTER_SHADE_CLOCK_SCALE = "sb_center_shade_clock_scale"
     const val CENTER_SHADE_DATE_PATTERN = "sb_center_shade_date_pattern"
     const val CLOCK_ENABLED = "sb_clock_enabled"
     const val CLOCK_GEEK_MODE = "sb_clock_geek_mode"
@@ -443,6 +444,7 @@ object StatusBarCatalog {
 data class StatusBarConfig(
     // 1.1 Clock & Font
     val centerShadeClock: Boolean = false,
+    val centerShadeClockScale: Float = 1f,
     val centerShadeDatePattern: String = "",
     val clockEnabled: Boolean = false,
     val clockGeekMode: Boolean = false,
@@ -766,6 +768,7 @@ data class StatusBarConfig(
 
     fun writeTo(editor: SharedPreferences.Editor) {
         editor.putBoolean(PrefKeys.CENTER_SHADE_CLOCK, centerShadeClock)
+        editor.putFloat(PrefKeys.CENTER_SHADE_CLOCK_SCALE, centerShadeClockScale)
         editor.putString(PrefKeys.CENTER_SHADE_DATE_PATTERN, centerShadeDatePattern)
         editor.putBoolean(PrefKeys.CLOCK_ENABLED, clockEnabled)
         editor.putBoolean(PrefKeys.CLOCK_GEEK_MODE, clockGeekMode)
@@ -972,6 +975,8 @@ data class StatusBarConfig(
             val leftSlotsRaw = sp.getString(PrefKeys.LEFT_CONTAINER_SLOTS, null)
             return StatusBarConfig(
                 centerShadeClock = sp.getBoolean(PrefKeys.CENTER_SHADE_CLOCK, false),
+                centerShadeClockScale = sp.getFloat(PrefKeys.CENTER_SHADE_CLOCK_SCALE, 1f)
+                    .takeIf { it.isFinite() }?.coerceIn(.7f, 1.3f) ?: 1f,
                 centerShadeDatePattern = sp.getString(PrefKeys.CENTER_SHADE_DATE_PATTERN, "").orEmpty(),
                 clockEnabled = sp.getBoolean(PrefKeys.CLOCK_ENABLED, false),
                 clockGeekMode = sp.getBoolean(PrefKeys.CLOCK_GEEK_MODE, false),

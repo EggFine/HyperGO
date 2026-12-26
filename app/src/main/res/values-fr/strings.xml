@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Centrer la grande horloge du volet de notifications</string>
     <string name="center_shade_clock_summary">En mode portrait, la date est centrée au-dessus de l’heure</string>
+    <string name="shade_clock_size">Taille de l’horloge du volet de notifications</string>
+    <string name="shade_clock_size_summary">L’horloge rétrécit automatiquement si l’espace est insuffisant</string>
     <string name="custom_status_bar_clock">Personnaliser l’horloge</string>
     <string name="advanced_mode">Personnaliser le format de l’heure</string>
     <string name="advanced_mode_summary">Saisissez vous-même les formats de l’heure et de la date</string>

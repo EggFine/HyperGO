@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">توسيط الساعة الكبيرة في لوحة الإشعارات</string>
     <string name="center_shade_clock_summary">في الوضع الرأسي يظهر التاريخ فوق الوقت في منتصف لوحة الإشعارات</string>
+    <string name="shade_clock_size">حجم ساعة لوحة الإشعارات</string>
+    <string name="shade_clock_size_summary">يتقلص حجم الساعة تلقائيًا عندما لا توجد مساحة كافية</string>
     <string name="custom_status_bar_clock">تخصيص ساعة شريط الحالة</string>
     <string name="advanced_mode">تخصيص صيغة الوقت</string>
     <string name="advanced_mode_summary">أدخل صيغ الوقت والتاريخ بنفسك</string>

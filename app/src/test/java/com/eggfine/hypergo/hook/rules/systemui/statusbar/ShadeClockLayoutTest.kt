@@ -158,4 +158,49 @@ class ShadeClockLayoutTest {
         assertEquals("EEE", geek.copy(centerShadeClock = false).shadeDatePattern)
         assertEquals("EEE", geek.copy(centerShadeDatePattern = "").shadeDatePattern)
     }
+
+    @Test fun compactHeaderWithTallInsetKeepsBothLinesCentered() {
+        for (labels in listOf(emptyList(), listOf(Box(236, 89, 98, 17)))) {
+            val clock = Box(26, 31, 174, 64)
+            val date = Box(26, 89, 158, 17)
+            for (top in 44..50) {
+                val fit = requireNotNull(ShadeClockLayout.fit(360, top, 115, 26, 2f, clock, date, false, labels))
+                assertEquals(180f, clock.left + clock.width * fit.time.scale / 2 + fit.time.x, .01f)
+                assertEquals(180f, date.centerX + fit.date.x, .01f)
+                assertTrue(date.top + fit.date.y >= top - .01f)
+            }
+        }
+    }
+
+    @Test fun separateCarrierChildrenCanShareTheDateRow() {
+        val time = Box(26, 42, 174, 64)
+        val date = Box(28, 89, 152, 17)
+        val sim = listOf(Box(235, 90, 43, 15), Box(282, 92, 2, 10), Box(289, 90, 45, 15))
+        val placed = requireNotNull(ShadeClockLayout.fit(360, 44, 115, 26, 2f, time, date, false, sim))
+        assertEquals(334, placed.carrierEdge)
+        val left = 334f - (334 - 235) * placed.date.scale
+        assertTrue(left > 180f + date.width * placed.date.scale / 2)
+    }
+
+    @Test fun shadeScaleIsIndependentAndClampedOnImport() {
+        val original = StatusBarConfig(centerShadeClock = true, centerShadeClockScale = 1.2f)
+        val saved = collectValues(original::writeTo)
+        assertEquals(1.2f, StatusBarConfig.fromPreferences(MapPreferences(saved)).centerShadeClockScale, 0f)
+        for ((value, expected) in listOf(.1f to .7f, 4f to 1.3f, Float.NaN to 1f)) {
+            val read = StatusBarConfig.fromPreferences(MapPreferences(mapOf(PrefKeys.CENTER_SHADE_CLOCK_SCALE to value)))
+            assertEquals(expected, read.centerShadeClockScale, 0f)
+        }
+        val clock = Box(26, 42, 130, 42)
+        val date = Box(28, 96, 96, 16)
+        fun placed(size: Float) = requireNotNull(
+            ShadeClockLayout.fit(390, 32, 115, 26, 2f, clock, date, false, size = size)
+        )
+        assertTrue(placed(.7f).time.scale < placed(1f).time.scale)
+        assertTrue(placed(1f).time.scale < placed(1.3f).time.scale)
+        for (scale in listOf(.7f, 1f, 1.3f)) {
+            val target = placed(scale)
+            assertEquals(195f, clock.left + clock.width * target.time.scale / 2 + target.time.x, .01f)
+            assertTrue(date.top + target.date.y >= 32)
+        }
+    }
 }
