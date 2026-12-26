@@ -953,6 +953,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">adb installの実行時に、端末側で確認を求められなくなります</string>
     <string name="disable_forced_app_link_domain_verification">任意のアプリでウェブリンクを開くことを許可</string>
     <string name="disable_forced_app_link_domain_verification_summary">リンクが公式アプリに固定されなくなり、ブラウザや他のアプリを選べます</string>
+    <string name="scope_screenshot">システムスクリーンショット</string>
+    <string name="screenshot_hide_status_bar">スクリーンショットでステータスバーを非表示</string>
+    <string name="screenshot_hide_status_bar_summary">全画面の撮影時に画像サイズを変えずにステータスバーを非表示にします</string>
     <string name="allow_screenshots_and_recording_on_protected">保護された画面のスクリーンショットと録画を許可</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">キャストや録画のときに画面が黒くなりません</string>
     <string name="disable_72_hour_lock_screen_password">72時間ごとのパスワード入力をブロック</string>

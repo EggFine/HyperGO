@@ -3,6 +3,7 @@ com.android.systemui
 com.miui.home
 com.miui.packageinstaller
 com.xiaomi.market
+com.miui.screenshot
 com.android.updater
 com.android.providers.downloads
 com.android.providers.downloads.ui

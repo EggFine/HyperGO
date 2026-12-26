@@ -953,6 +953,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">The phone no longer asks when you run adb install</string>
     <string name="disable_forced_app_link_domain_verification">Allow any app to open web links</string>
     <string name="disable_forced_app_link_domain_verification_summary">Links are no longer tied to the official app, so you can choose a browser or another app</string>
+    <string name="scope_screenshot">System Screenshot</string>
+    <string name="screenshot_hide_status_bar">Hide the status bar in screenshots</string>
+    <string name="screenshot_hide_status_bar_summary">Omits the status bar from full-screen captures and keeps the original image size</string>
     <string name="allow_screenshots_and_recording_on_protected">Allow screenshots and recording on protected pages</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">No more black screen when casting or recording</string>
     <string name="disable_72_hour_lock_screen_password">Block the 72-hour password prompt</string>

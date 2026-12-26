@@ -17,6 +17,7 @@
         <package android:name="com.miui.home" />
         <package android:name="com.miui.packageinstaller" />
         <package android:name="com.xiaomi.market" />
+        <package android:name="com.miui.screenshot" />
         <package android:name="com.android.updater" />
         <package android:name="com.android.providers.downloads" />
         <package android:name="com.android.providers.downloads.ui" />

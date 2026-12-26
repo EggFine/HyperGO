@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch 코어패치 다운그레이드 설치 이전 구버전 데이터 유지</string>
     <string name="search_kw_fw_corepatch_sign">corepatch 코어패치 서명 불일치 덮어쓰기 설치 공유 서명 낮은 targetsdk</string>
     <string name="search_kw_fw_native_installer">순정 설치 프로그램 기본 구성요소 시스템 앱 제거 삭제 adb 설치 확인 도메인 확인 링크 열기</string>
+    <string name="search_kw_screenshot_hide_status_bar">스크린샷 상태 표시줄 숨김 전체 화면 캡처</string>
     <string name="search_kw_fw_flag_secure">flag_secure 스크린샷 캡처 화면 녹화 보안 창 캡처 차단 검은 화면</string>
     <string name="search_kw_fw_strong_auth">72시간 72 잠금 화면 비밀번호 지문 얼굴 인식 강력한 인증 다른 앱 위에 표시 알림 확인 끄기</string>
     <string name="search_kw_fw_stop_force_store">마켓 market 링크 리디렉션 강제 이동 중지 xiaomi 샤오미 스토어 앱 선택 타사 서드파티 다운로더 앱으로 방지</string>

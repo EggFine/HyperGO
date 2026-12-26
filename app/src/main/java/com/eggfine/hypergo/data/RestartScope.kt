@@ -62,6 +62,10 @@ enum class RestartScope(
         labelRes = R.string.package_installer,
         packages = listOf("com.miui.packageinstaller")
     ),
+    SCREENSHOT(
+        labelRes = R.string.scope_screenshot,
+        packages = listOf("com.miui.screenshot")
+    ),
     APP_STORE(
         labelRes = R.string.app_store,
         packages = listOf("com.xiaomi.market")

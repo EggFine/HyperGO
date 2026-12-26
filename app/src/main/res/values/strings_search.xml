@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch downgrade install old version keep data</string>
     <string name="search_kw_fw_corepatch_sign">corepatch signature mismatch overwrite install shared signature low targetsdk</string>
     <string name="search_kw_fw_native_installer">native installer default component uninstall system apps adb install check domain verification open links</string>
+    <string name="search_kw_screenshot_hide_status_bar">screenshot hide status bar icons full screen content only</string>
     <string name="search_kw_fw_flag_secure">flag_secure screenshot screen recording secure window blocked screenshot black screen</string>
     <string name="search_kw_fw_strong_auth">72 hours lock screen password fingerprint face strong authentication display over other apps notification Disable check</string>
     <string name="search_kw_fw_stop_force_store">market link stop redirect xiaomi store app chooser third-party downloader forced jumps Downloads</string>

@@ -2260,6 +2260,14 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(utilitiesIme = c.utilitiesIme.copy(miFidoUnlockPasskeys = v)) }
         ),
         SearchableFeature(
+            id = "screenshot_hide_status_bar",
+            titleRes = R.string.screenshot_hide_status_bar,
+            keywordsRes = R.string.search_kw_screenshot_hide_status_bar,
+            targetPage = HyperGoSubPage.LOCK_PRIVACY,
+            getSystemBool = { it.utilitiesIme.hideStatusBarInScreenshots },
+            setSystemBool = { c, v -> c.copy(utilitiesIme = c.utilitiesIme.copy(hideStatusBarInScreenshots = v)) }
+        ),
+        SearchableFeature(
             id = "fw_flag_secure",
             titleRes = R.string.allow_screenshots_and_recording_on_protected,
             keywordsRes = R.string.search_kw_fw_flag_secure,

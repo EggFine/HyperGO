@@ -295,6 +295,13 @@ fun LockAndClipboardPage(
             HyperGoSectionTitle(stringResource(R.string.section_screenshots_clipboard))
             HyperGoCard {
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.screenshot_hide_status_bar),
+                    summary = stringResource(R.string.screenshot_hide_status_bar_summary),
+                    checked = config.utilitiesIme.hideStatusBarInScreenshots,
+                    onCheckedChange = { v -> onUpdate.utilitiesIme { it.copy(hideStatusBarInScreenshots = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.allow_screenshots_and_recording_on_protected),
                     summary = stringResource(R.string.allow_screenshots_and_recording_on_protected_summary),
                     checked = config.framework.disableFlagSecure,

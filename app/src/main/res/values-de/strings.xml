@@ -953,6 +953,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">Das Gerät fragt bei adb install nicht mehr nach</string>
     <string name="disable_forced_app_link_domain_verification">Allen Apps das Öffnen von Weblinks erlauben</string>
     <string name="disable_forced_app_link_domain_verification_summary">Links sind nicht mehr an die offizielle App gebunden, Browser oder andere Apps sind frei wählbar</string>
+    <string name="scope_screenshot">System-Screenshot</string>
+    <string name="screenshot_hide_status_bar">Statusleiste in Screenshots ausblenden</string>
+    <string name="screenshot_hide_status_bar_summary">Blendet die Statusleiste bei Vollbildaufnahmen aus und behält die Bildgröße bei</string>
     <string name="allow_screenshots_and_recording_on_protected">Screenshots und Aufnahmen geschützter Seiten erlauben</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">Kein schwarzer Bildschirm mehr beim Übertragen oder Aufnehmen</string>
     <string name="disable_72_hour_lock_screen_password">72-Stunden-Passwortabfrage blockieren</string>

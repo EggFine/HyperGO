@@ -55,6 +55,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "subscreen_center_enhance" to listOf(REAR_DISPLAY),
     "personalassistant_subscreen_lyric" to listOf(REAR_DISPLAY, RECENTS),
     "package_installer_purify" to listOf(PACKAGE_INSTALLER, ADS),
+    "screenshot_status_bar" to listOf(LOCK_PRIVACY),
     "xiaomi_market_purify" to listOf(APP_STORE, ADS),
     "system_updater_control" to listOf(UPDATER),
     "mi_browser_purify" to listOf(BROWSER, ADS),

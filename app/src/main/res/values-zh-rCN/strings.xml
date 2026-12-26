@@ -953,6 +953,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">运行 adb install 时，手机上不再弹出确认</string>
     <string name="disable_forced_app_link_domain_verification">允许用任意应用打开网页链接</string>
     <string name="disable_forced_app_link_domain_verification_summary">链接不再固定由官方应用打开，可以选择浏览器或其他应用</string>
+    <string name="scope_screenshot">系统截屏</string>
+    <string name="screenshot_hide_status_bar">截屏时隐藏状态栏</string>
+    <string name="screenshot_hide_status_bar_summary">普通全屏截图不显示状态栏，保留原图尺寸</string>
     <string name="allow_screenshots_and_recording_on_protected">允许在受保护页面截屏和录屏</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">投屏和录屏时不再黑屏</string>
     <string name="disable_72_hour_lock_screen_password">阻止每 72 小时要求输入密码</string>

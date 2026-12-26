@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch downgrade إصدار أقدم قديم رجوع تثبيت الاحتفاظ بالبيانات اصدار اقدم الى</string>
     <string name="search_kw_fw_corepatch_sign">corepatch توقيع مختلف عدم تطابق تثبيت فوق توقيع مشترك targetsdk منخفض</string>
     <string name="search_kw_fw_native_installer">أداة التثبيت الأصلية افتراضي إلغاء تثبيت إزالة تطبيقات النظام adb فحص التحقق من النطاق الدومين فتح الروابط اداة الاصلية الغاء ازالة</string>
+    <string name="search_kw_screenshot_hide_status_bar">لقطة شاشة كاملة إخفاء شريط الحالة</string>
     <string name="search_kw_fw_flag_secure">flag_secure لقطة شاشة تسجيل الشاشة نافذة آمنة محظور شاشة سوداء امنة والامان</string>
     <string name="search_kw_fw_strong_auth">72 ساعة شاشة القفل كلمة المرور بصمة الوجه مصادقة العرض فوق التطبيقات الأخرى إشعار الاخرى اشعار ايقاف والامان</string>
     <string name="search_kw_fw_stop_force_store">market رابط منع إعادة توجيه متجر xiaomi اختيار التطبيق تنزيل خارجي اعادة الاجباري الى والامان الانتقال والتنزيلات</string>

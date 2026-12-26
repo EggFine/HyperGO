@@ -913,6 +913,10 @@ private fun MutableList<SettingEntry>.privacyEntries() {
         switch(R.string.unlock_mi_fido_passkeys_third_party, { miFidoUnlockPasskeys }, { copy(miFidoUnlockPasskeys = it) })
     }
 
+    system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SCREENSHOT, { utilitiesIme }, { copy(utilitiesIme = it) }) {
+        switch(R.string.screenshot_hide_status_bar, { hideStatusBarInScreenshots }, { copy(hideStatusBarInScreenshots = it) })
+    }
+
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
         switch(R.string.allow_screenshots_and_recording_on_protected, { disableFlagSecure }, { copy(disableFlagSecure = it) })
         switch(R.string.hide_clipboard_paste_notices, { disableClipboardToast }, { copy(disableClipboardToast = it) })

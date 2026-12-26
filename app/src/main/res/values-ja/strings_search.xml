@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch ダウングレード インストール 旧バージョン データ 保持</string>
     <string name="search_kw_fw_corepatch_sign">corepatch 署名 不一致 上書き インストール 共有署名 targetsdk 低い</string>
     <string name="search_kw_fw_native_installer">標準 インストーラー デフォルト システムアプリ アンインストール 削除 adb install 確認 ドメイン 検証 リンクを開く</string>
+    <string name="search_kw_screenshot_hide_status_bar">スクリーンショット 全画面 ステータスバー 非表示</string>
     <string name="search_kw_fw_flag_secure">flag_secure スクリーンショット スクショ 画面録画 保護 禁止 黒い画面 真っ黒</string>
     <string name="search_kw_fw_strong_auth">72時間 ロック画面 パスワード 指紋 顔認証 強力な認証 重ねて表示 通知 ロック画面パスワード確認 無効化</string>
     <string name="search_kw_fw_stop_force_store">market リンク リダイレクト 防止 xiaomiアプリストア アプリ選択 サードパーティ ダウンローダー ダウンロードへ 強制移動</string>

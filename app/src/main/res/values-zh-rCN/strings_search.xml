@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch 核心破解 降级安装 旧版本 保留数据 允许降级覆盖安装</string>
     <string name="search_kw_fw_corepatch_sign">corepatch 核心破解 签名不一致 覆盖安装 共享签名 低targetsdk</string>
     <string name="search_kw_fw_native_installer">原生安装器 默认组件 卸载系统应用 adb安装校验 域名验证 链接打开 替换为</string>
+    <string name="search_kw_screenshot_hide_status_bar">截屏 截图 全屏截图 隐藏状态栏 不截状态栏 只截内容</string>
     <string name="search_kw_fw_flag_secure">flag_secure 截屏 录屏 安全限制 禁止截屏 黑屏解除 允许受保护页面截屏</string>
     <string name="search_kw_fw_strong_auth">72小时 锁屏密码 指纹 面容 强认证 上层显示通知 禁用每 小时验证锁屏密码</string>
     <string name="search_kw_fw_stop_force_store">market链接 阻止跳转小米商店 弹出选择器 第三方下载器 阻止强跳小米商店 下载管理</string>

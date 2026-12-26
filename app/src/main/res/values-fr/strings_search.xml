@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch downgrade rétrograder version antérieure ancienne conserver données retrograder anterieure donnees</string>
     <string name="search_kw_fw_corepatch_sign">corepatch signature différente incompatible écraser installation partagée targetsdk differente ecraser partagee</string>
     <string name="search_kw_fw_native_installer">installateur natif composant défaut désinstaller applis système applications adb installation contrôle domaine vérification ouvrir liens defaut desinstaller systeme controle verification</string>
+    <string name="search_kw_screenshot_hide_status_bar">capture écran barre d’état masquer plein écran</string>
     <string name="search_kw_fw_flag_secure">flag_secure capture écran enregistrement fenêtre sécurisée bloquée noir ecran fenetre securisee bloquee</string>
     <string name="search_kw_fw_strong_auth">72 heures 72h écran verrouillage mot passe empreinte visage authentification forte superposition afficher par-dessus autres applis notification ecran Désactiver</string>
     <string name="search_kw_fw_stop_force_store">lien market arrêter redirection boutique xiaomi store sélecteur applis téléchargement tiers arreter selecteur telechargement Ne plus forcer Téléchargements</string>

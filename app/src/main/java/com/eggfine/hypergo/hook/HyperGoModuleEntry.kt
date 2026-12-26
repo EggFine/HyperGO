@@ -52,6 +52,7 @@ import com.eggfine.hypergo.hook.rules.misc.MiFidoPasskeyHookStrategy
 import com.eggfine.hypergo.hook.rules.misc.PasswordsHookStrategy
 import com.eggfine.hypergo.hook.rules.misc.PhraseHookStrategy
 import com.eggfine.hypergo.hook.rules.misc.RemoteControllerHookStrategy
+import com.eggfine.hypergo.hook.rules.misc.ScreenshotStatusBarStrategy
 import com.eggfine.hypergo.hook.rules.misc.SystemImeOptimizationStrategy
 import com.eggfine.hypergo.hook.rules.packageinstaller.PackageInstallerHookStrategy
 import com.eggfine.hypergo.hook.rules.search.IntentResolverShareStrategy
@@ -215,6 +216,7 @@ class HyperGoModuleEntry : XposedModule() {
             IntentResolverShareStrategy(),
             QuickSearchEngineStrategy(),
             RemoteControllerHookStrategy(),
+            ScreenshotStatusBarStrategy(),
             BarrageHookStrategy(),
             BackupHookStrategy(),
             HuanjiHookStrategy(),
