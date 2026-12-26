@@ -39,10 +39,9 @@ import java.lang.reflect.Modifier
 import java.security.SecureRandom
 import java.util.ArrayList
 import java.util.Collections
-import java.util.HashSet
 
 /**
- * Homepage purification, 100-point score lock, splash skip, and Power Ranking enhancement strategy
+ * Homepage purification, score, splash and Security Center UI strategy
  * for HyperOS 4 Security Center (`com.miui.securitycenter`).
  *
  * Strictly independent from [SecurityCenterHookStrategy] (anti-fraud / countdown / privacy hooks).
@@ -73,21 +72,11 @@ import java.util.HashSet
  *      - `A(Message)V` (`usingStrings("update score after incremental scan: ")`) -> blocks `what == 801`
  *      - `A2(int)V` (`usingStrings("optimize", "optimize_content")`) & `MainVideoView.onClick(View)` -> disables optimize trigger
  *      - `b2(boolean)V` -> finishes cleanly without exit nag dialogs.
- * 4. `showBatteryScreenUsage` & `showBatteryHiddenAndSystem`:
- *    - `com.miui.powercenter.legacypowerrank.f` (`"not support screenPowerSplit"`, `"PowerRankHelperHolder"`):
- *      - `private static boolean n()` -> `false` when `showBatteryScreenUsage` is enabled (prevents removing `drainType == 5` Screen & screen-on usage time)
- *      - `private static final HashSet l` -> dynamically adds `5` (`BatteryData.SCREEN`) when `showBatteryScreenUsage` is enabled so `c(miscList)` retains Screen even when `showBatteryHiddenAndSystem` is off
- *      - `public static boolean p()` -> `false` when `showBatteryHiddenAndSystem` is enabled (exposes non-launcher apps & system UIDs `1000..9999`)
- *      - `private static boolean o()` (`usingStrings("ishtar", "nuwa", "fuxi")`) -> `false` when `showBatteryHiddenAndSystem` is enabled (exposes `Android System` item)
- *      - Resets throttle timestamp `g` when toggles change so refreshing Battery / Power Ranking takes effect immediately.
  */
 class SecurityCenterCleanAndPowerStrategy : HookStrategy {
     override val id: String = "security_center_clean_and_power"
     override val targetPackage: String = "com.miui.securitycenter"
     override val matchAllSubProcesses: Boolean = true
-
-    @Volatile
-    private var lastPowerToggleSnapshot: Int = -1
 
     @Volatile
     private var lastBubbleUnlockState: Int = -1
@@ -98,8 +87,6 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             sec.lockSecurityScore100 ||
                 sec.cleanSecurityHomeCards ||
                 sec.skipSecuritySplash ||
-                sec.showBatteryScreenUsage ||
-                sec.showBatteryHiddenAndSystem ||
                 sec.removeChainLaunchDialog ||
                 sec.unlockBubbleWhitelist ||
                 sec.unlockSystemAppNetworkAndBattery ||
@@ -121,8 +108,6 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         installSkipSplashHooks(module, classLoader, config, handles)
         installCleanHomeCardsHooks(module, classLoader, config, handles)
         installLockScore100Hooks(module, classLoader, config, handles)
-        installPowerRankingHooks(module, classLoader, config, handles)
-        ScreenUsageDetails().install(module, classLoader, config, handles)
         installChainLaunchConfirmHooks(module, classLoader, config, handles)
         installBubbleAppListHooks(module, classLoader, config, handles)
         installSystemAppNetAndPowerHooks(module, classLoader, config, handles)
@@ -575,141 +560,6 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun installPowerRankingHooks(
-        module: XposedModule,
-        classLoader: ClassLoader,
-        config: HookConfigStore,
-        handles: MutableList<XposedInterface.HookHandle>
-    ) {
-        val powerHolderName = DexKitCacheManager.getOrFindClass("sc_power_rank_holder") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("not support screenPowerSplit", "PowerRankHelperHolder")
-                )
-            ).singleOrNull()?.name
-        } ?: "com.miui.powercenter.legacypowerrank.f"
-
-        val powerHolderCls = ReflectHelper.loadClassOrNull(classLoader, powerHolderName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "com.miui.powercenter.legacypowerrank.f")
-            ?: return
-
-        val hideAndroidSysDesc = DexKitCacheManager.getOrFindMethod("sc_power_hide_android_sys") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(powerHolderCls.name)
-                        .returnType("boolean")
-                        .paramCount(0)
-                        .usingStrings("ishtar", "nuwa", "fuxi")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(powerHolderCls.name, "o")
-
-        val hideAndroidSysMethodName = hideAndroidSysDesc.methodName
-
-        // Locate static misc drainType whitelist HashSet<Integer> (`l` on OS4.0.6.0, initialized with `2` = PHONE)
-        // and throttle timestamp (`g` on OS4.0.6.0, `private static volatile long`).
-        val miscWhitelistSetField = powerHolderCls.declaredFields.firstOrNull { f ->
-            Modifier.isStatic(f.modifiers) &&
-                Modifier.isFinal(f.modifiers) &&
-                HashSet::class.java == f.type
-        }?.apply { runCatching { isAccessible = true } }
-
-        val lastRefreshTimeField = powerHolderCls.declaredFields.firstOrNull { f ->
-            Modifier.isStatic(f.modifiers) && f.type == Long::class.javaPrimitiveType
-        }?.apply { runCatching { isAccessible = true } }
-
-        fun syncMiscWhitelistAndCacheState() {
-            val sec = config.system.security
-            val showScreen = config.moduleEnabled && sec.showBatteryScreenUsage
-            val showHidden = config.moduleEnabled && sec.showBatteryHiddenAndSystem
-            val snapshot = (if (showScreen) 1 else 0) or (if (showHidden) 2 else 0)
-
-            val whitelist = runCatching { miscWhitelistSetField?.get(null) as? HashSet<Any?> }.getOrNull()
-            if (whitelist != null) {
-                synchronized(powerHolderCls) {
-                    if (showScreen) {
-                        whitelist.add(DRAIN_TYPE_SCREEN)
-                    } else {
-                        whitelist.remove(DRAIN_TYPE_SCREEN)
-                    }
-                }
-            }
-
-            val prev = lastPowerToggleSnapshot
-            if (prev != snapshot) {
-                lastPowerToggleSnapshot = snapshot
-                if (prev != -1 && lastRefreshTimeField != null) {
-                    runCatching { lastRefreshTimeField.setLong(null, 0L) }
-                }
-            }
-        }
-
-        syncMiscWhitelistAndCacheState()
-        config.addOnSystemChangeListener {
-            syncMiscWhitelistAndCacheState()
-        }
-        config.addOnChangeListener {
-            syncMiscWhitelistAndCacheState()
-        }
-
-        // Hook entry refreshStats() (`s()V` / `t()V`) so `l` and cache TTL stay synced right before computation
-        val refreshStatsDesc = DexKitCacheManager.getOrFindMethod("sc_power_refresh_stats") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(powerHolderCls.name)
-                        .returnType("void")
-                        .paramCount(0)
-                        .usingStrings("refreshStats throttled, age=")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(powerHolderCls.name, "s")
-
-        refreshStatsDesc.resolve(classLoader)?.let { refreshMethod ->
-            ReflectHelper.hookSafe(module, "${id}_power_refresh_sync", refreshMethod) { chain ->
-                syncMiscWhitelistAndCacheState()
-                chain.proceed()
-            }?.let { handles.add(it) }
-        }
-
-        // Hook the 3 static () -> boolean gate methods on PowerRankHelperHolder:
-        // - `o()` (`hideAndroidSysMethodName`): hides Android System (`uid == 1000`) -> controlled by `showBatteryHiddenAndSystem`
-        // - `p()` (`Modifier.isPublic`): hides non-launcher apps & restricts misc list -> controlled by `showBatteryHiddenAndSystem`
-        // - `n()` (`!Modifier.isPublic && name != o`): removes `drainType == 5` (Screen & screen-on time) -> controlled by `showBatteryScreenUsage`
-        for (method in powerHolderCls.declaredMethods) {
-            if (!Modifier.isStatic(method.modifiers) ||
-                method.parameterCount != 0 ||
-                method.returnType != Boolean::class.javaPrimitiveType
-            ) {
-                continue
-            }
-            method.isAccessible = true
-            val methodName = method.name
-            val isPublicLauncherFilter = Modifier.isPublic(method.modifiers)
-            val isAndroidSystemFilter = methodName == hideAndroidSysMethodName
-
-            ReflectHelper.hookSafe(module, "${id}_power_gate_$methodName", method) { chain ->
-                if (!config.moduleEnabled) return@hookSafe chain.proceed()
-                val sec = config.system.security
-                when {
-                    isAndroidSystemFilter -> {
-                        if (sec.showBatteryHiddenAndSystem) false else chain.proceed()
-                    }
-                    isPublicLauncherFilter -> {
-                        if (sec.showBatteryHiddenAndSystem) false else chain.proceed()
-                    }
-                    else -> {
-                        if (sec.showBatteryScreenUsage) false else chain.proceed()
-                    }
-                }
-            }?.let { handles.add(it) }
-        }
-    }
-
     private fun installChainLaunchConfirmHooks(
         module: XposedModule,
         classLoader: ClassLoader,
@@ -1575,7 +1425,6 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
     }
 
     companion object {
-        private const val DRAIN_TYPE_SCREEN = 5
         private const val GEEK_CATEGORY_KEY = "hypergo_geek_category"
         private const val EXTRA_GEEK_PKG = "hypergo_pkg"
         private const val EXTRA_GEEK_VCODE = "hypergo_vcode"

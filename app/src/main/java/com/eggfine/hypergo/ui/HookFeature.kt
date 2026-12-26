@@ -67,6 +67,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "mi_trust_service_privacy" to listOf(ANTI_FRAUD),
     "miui_analytics_telemetry" to listOf(ANTI_FRAUD),
     "security_center_network_assistant" to listOf(ADS, PERMISSIONS),
+    "security_center_power_ranking" to listOf(BACKGROUND),
     "security_center_clean_and_power" to listOf(ADS, PERMISSIONS, BACKGROUND, LOCK_PRIVACY, NOTIF_CONTROL_CENTER),
     "security_center_privacy_and_ui" to listOf(ANTI_FRAUD, PERMISSIONS, HYPERISLAND),
     "security_add_toolbox_clean" to listOf(ADS),
