@@ -146,6 +146,7 @@ object SystemPrefKeys {
     const val UTL_BARRAGE_MAX_LENGTH = "utl_barrage_max_length"
     const val UTL_BACKUP_HUANJI_UNLOCK_ALL = "utl_backup_huanji_unlock_all"
     const val UTL_CLOUD_PASSWORDS_UNLOCK_SYNC = "utl_cloud_passwords_unlock_sync"
+    const val UTL_SCREENSHOT_HIDE_STATUS_BAR = "utl_screenshot_hide_status_bar"
     const val UTL_MIFIDO_UNLOCK_PASSKEYS = "utl_mifido_unlock_passkeys"
     const val UTL_IME_UNLOCK_FULLSCREEN_BAR = "utl_ime_unlock_fullscreen_bar"
     const val UTL_PHRASE_UNLOCK_CLIPBOARD_LIMITS = "utl_phrase_unlock_clipboard_limits"
@@ -289,6 +290,7 @@ object SystemModuleCatalog {
         "com.android.systemui" to R.string.system_ui_status_bar_notifications,
         "com.miui.home" to R.string.system_launcher_and_recents,
         "com.miui.packageinstaller" to R.string.package_installer,
+        "com.miui.screenshot" to R.string.scope_screenshot,
         "com.xiaomi.market" to R.string.page_app_store,
         "com.android.updater" to R.string.app_system_updates,
         "com.android.providers.downloads" to R.string.download_service,
@@ -605,12 +607,14 @@ data class UtilitiesAndImeConfig(
     val barrageMaxLength: Int = 0,
     val backupAndHuanjiUnlockAll: Boolean = false,
     val cloudAndPasswordsUnlockSync: Boolean = false,
+    val hideStatusBarInScreenshots: Boolean = false,
     val miFidoUnlockPasskeys: Boolean = false,
     val imeUnlockFullScreenBar: Boolean = false,
     val phraseUnlockClipboardLimits: Boolean = false
 ) {
     fun isAnyActive(): Boolean = remoteControllerBlockAds || barrageUnlockAllApps ||
         barrageNonClickable || barrageMaxLength > 0 || backupAndHuanjiUnlockAll ||
+        hideStatusBarInScreenshots ||
         cloudAndPasswordsUnlockSync || miFidoUnlockPasskeys || imeUnlockFullScreenBar ||
         phraseUnlockClipboardLimits
 }
@@ -958,6 +962,7 @@ data class SystemModulesConfig(
         editor.putInt(SystemPrefKeys.UTL_BARRAGE_MAX_LENGTH, utilitiesIme.barrageMaxLength)
         editor.putBoolean(SystemPrefKeys.UTL_BACKUP_HUANJI_UNLOCK_ALL, utilitiesIme.backupAndHuanjiUnlockAll)
         editor.putBoolean(SystemPrefKeys.UTL_CLOUD_PASSWORDS_UNLOCK_SYNC, utilitiesIme.cloudAndPasswordsUnlockSync)
+        editor.putBoolean(SystemPrefKeys.UTL_SCREENSHOT_HIDE_STATUS_BAR, utilitiesIme.hideStatusBarInScreenshots)
         editor.putBoolean(SystemPrefKeys.UTL_MIFIDO_UNLOCK_PASSKEYS, utilitiesIme.miFidoUnlockPasskeys)
         editor.putBoolean(SystemPrefKeys.UTL_IME_UNLOCK_FULLSCREEN_BAR, utilitiesIme.imeUnlockFullScreenBar)
         editor.putBoolean(SystemPrefKeys.UTL_PHRASE_UNLOCK_CLIPBOARD_LIMITS, utilitiesIme.phraseUnlockClipboardLimits)
@@ -1227,6 +1232,7 @@ data class SystemModulesConfig(
                     ),
                     backupAndHuanjiUnlockAll = sp.getBoolean(SystemPrefKeys.UTL_BACKUP_HUANJI_UNLOCK_ALL, false),
                     cloudAndPasswordsUnlockSync = sp.getBoolean(SystemPrefKeys.UTL_CLOUD_PASSWORDS_UNLOCK_SYNC, false),
+                    hideStatusBarInScreenshots = sp.getBoolean(SystemPrefKeys.UTL_SCREENSHOT_HIDE_STATUS_BAR, false),
                     miFidoUnlockPasskeys = sp.getBoolean(SystemPrefKeys.UTL_MIFIDO_UNLOCK_PASSKEYS, false),
                     imeUnlockFullScreenBar = sp.getBoolean(SystemPrefKeys.UTL_IME_UNLOCK_FULLSCREEN_BAR, false),
                     phraseUnlockClipboardLimits = sp.getBoolean(SystemPrefKeys.UTL_PHRASE_UNLOCK_CLIPBOARD_LIMITS, false)

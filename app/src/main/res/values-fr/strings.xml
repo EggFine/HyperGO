@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Centrer la grande horloge du volet de notifications</string>
     <string name="center_shade_clock_summary">En mode portrait, la date est centrée au-dessus de l’heure</string>
+    <string name="shade_clock_size">Taille de l’horloge du volet de notifications</string>
+    <string name="shade_clock_size_summary">L’horloge rétrécit automatiquement si l’espace est insuffisant</string>
     <string name="custom_status_bar_clock">Personnaliser l’horloge</string>
     <string name="advanced_mode">Personnaliser le format de l’heure</string>
     <string name="advanced_mode_summary">Saisissez vous-même les formats de l’heure et de la date</string>
@@ -842,7 +844,7 @@
     <string name="custom_installer_package_name_hint">Sans sélection, la source d’origine est utilisée</string>
     <string name="skip_splash_ads">Masquer les publicités à l’ouverture</string>
     <string name="clean_up_search_and_recommendation_ads">Masquer publicités de recherche et suggestions</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">Y compris les tendances, les suggestions de recherche, les promotions de la page Moi et les bannières</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">Masque les tendances, les suggestions, les bannières et les recommandations lors du téléchargement d’un APK depuis le navigateur</string>
     <string name="block_update_pop_ups_and_auto">Masquer les pop-ups et cartes de mise à jour</string>
     <string name="hide_app_security_check">Masquer le contrôle de sécurité des applis</string>
     <string name="hide_app_security_check_summary">N’apparaît plus sur la page Moi ni dans les paramètres</string>
@@ -953,6 +955,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">Le téléphone ne demande plus rien lorsque vous exécutez adb install</string>
     <string name="disable_forced_app_link_domain_verification">Autoriser toute appli à ouvrir les liens web</string>
     <string name="disable_forced_app_link_domain_verification_summary">Les liens ne sont plus réservés à l’appli officielle, vous pouvez choisir un navigateur ou une autre appli</string>
+    <string name="scope_screenshot">Capture d’écran système</string>
+    <string name="screenshot_hide_status_bar">Masquer la barre d’état sur les captures</string>
+    <string name="screenshot_hide_status_bar_summary">Masque la barre d’état en plein écran et conserve les dimensions de l’image</string>
     <string name="allow_screenshots_and_recording_on_protected">Autoriser captures et enregistrement des pages protégées</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">Plus d’écran noir lors de la diffusion ou de l’enregistrement</string>
     <string name="disable_72_hour_lock_screen_password">Bloquer la demande de mot de passe toutes les 72 h</string>

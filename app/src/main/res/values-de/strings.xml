@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Große Uhr in der Benachrichtigungsleiste zentrieren</string>
     <string name="center_shade_clock_summary">Im Hochformat stehen Datum und Uhrzeit mittig untereinander, das Datum oben</string>
+    <string name="shade_clock_size">Uhrgröße in der Benachrichtigungsleiste</string>
+    <string name="shade_clock_size_summary">Bei Platzmangel wird die Uhr automatisch verkleinert</string>
     <string name="custom_status_bar_clock">Statusleistenuhr anpassen</string>
     <string name="advanced_mode">Zeitformat anpassen</string>
     <string name="advanced_mode_summary">Formate für Uhrzeit und Datum selbst eingeben</string>
@@ -842,7 +844,7 @@
     <string name="custom_installer_package_name_hint">Ohne Auswahl gilt die ursprüngliche Quelle</string>
     <string name="skip_splash_ads">Werbung beim App-Start ausblenden</string>
     <string name="clean_up_search_and_recommendation_ads">Werbung in Suche und Empfehlungen ausblenden</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">Umfasst Trendbegriffe, Suchvorschläge, Werbung auf der Seite „Ich“ und Banner</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">Blendet Suchtrends, Vorschläge, Profilbanner und App-Empfehlungen beim APK-Download im Browser aus</string>
     <string name="block_update_pop_ups_and_auto">Update-Pop-ups und Auto-Update-Karten ausblenden</string>
     <string name="hide_app_security_check">App-Sicherheitsprüfung ausblenden</string>
     <string name="hide_app_security_check_summary">Entfernt sie von der Seite „Ich“ und aus den Einstellungen</string>
@@ -953,6 +955,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">Das Gerät fragt bei adb install nicht mehr nach</string>
     <string name="disable_forced_app_link_domain_verification">Allen Apps das Öffnen von Weblinks erlauben</string>
     <string name="disable_forced_app_link_domain_verification_summary">Links sind nicht mehr an die offizielle App gebunden, Browser oder andere Apps sind frei wählbar</string>
+    <string name="scope_screenshot">System-Screenshot</string>
+    <string name="screenshot_hide_status_bar">Statusleiste in Screenshots ausblenden</string>
+    <string name="screenshot_hide_status_bar_summary">Blendet die Statusleiste bei Vollbildaufnahmen aus und behält die Bildgröße bei</string>
     <string name="allow_screenshots_and_recording_on_protected">Screenshots und Aufnahmen geschützter Seiten erlauben</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">Kein schwarzer Bildschirm mehr beim Übertragen oder Aufnehmen</string>
     <string name="disable_72_hour_lock_screen_password">72-Stunden-Passwortabfrage blockieren</string>

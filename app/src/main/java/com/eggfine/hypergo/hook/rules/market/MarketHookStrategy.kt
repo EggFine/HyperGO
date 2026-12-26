@@ -192,6 +192,8 @@ class MarketHookStrategy : HookStrategy {
             }
         }
 
+        installBrowserDownloadAds(module, classLoader, config, handles)
+
         // 3. Hide App Security Check in Mine tab & Settings (eliminating empty % / ! skeleton card)
         ReflectHelper.loadClassOrNull(
             classLoader,
@@ -552,6 +554,49 @@ class MarketHookStrategy : HookStrategy {
         return handles
     }
 
+    /** Browser hand-offs use the mini download sheet, separate from DownloadListFragment. */
+    private fun installBrowserDownloadAds(
+        module: XposedModule, loader: ClassLoader, config: HookConfigStore,
+        handles: MutableList<XposedInterface.HookHandle>
+    ) {
+        fun active() = config.moduleEnabled && config.system.market.blockPageAndSearchAds
+        val bool = Boolean::class.javaPrimitiveType!!
+        val detail = ReflectHelper.loadClassOrNull(
+            loader, "com.xiaomi.market.common.network.retrofit.response.bean.AppDetailV3"
+        )
+        // Use the store's own no-ad path. Download callbacks and loading-state cleanup still run.
+        for (method in detail?.declaredMethods.orEmpty()) {
+            val value = browserAdFlag(method) ?: continue
+            ReflectHelper.hookSafe(module, "${id}_browser_${method.name}", method) { chain ->
+                if (active()) value else chain.proceed()
+            }?.let(handles::add)
+        }
+        val root = "com.xiaomi.market.business_ui.directmail"
+        val source = ReflectHelper.loadClassOrNull(loader, "$root.BottomMiniSourceFileFragment")
+        val banner = ReflectHelper.loadClassOrNull(loader, "$root.BottomMiniWithBannerAdsFragment")
+        val sheets = listOfNotNull(source, banner)
+        // The feed gate may be inherited by other pages. Hook its declaration once, scoped to the sheets.
+        sheets.mapNotNull { ReflectHelper.findMethodExactOrR8(it, "isFeedGateOpen") }
+            .filter { it.returnType == bool }.distinct().forEachIndexed { index, gate ->
+                ReflectHelper.hookSafe(module, "${id}_browser_feed_$index", gate) { chain ->
+                    if (active() && sheets.any { it.isInstance(chain.thisObject) }) false else chain.proceed()
+                }?.let(handles::add)
+            }
+        source?.let { ReflectHelper.findMethodExactOrR8(it, "needShowAdList") }
+            ?.takeIf { it.returnType == bool }?.let { gate ->
+                ReflectHelper.hookSafe(module, "${id}_browser_source_list", gate) { chain ->
+                    if (active()) false else chain.proceed()
+                }?.let(handles::add)
+            }
+        banner?.let { ReflectHelper.findMethodExactOrR8(it, "showAdAppsView", bool, bool) }
+            ?.takeIf { it.returnType == Void.TYPE }?.let { show ->
+                ReflectHelper.hookSafe(module, "${id}_browser_recommendations", show) { chain ->
+                    if (active() && chain.getArg(0) == true) chain.proceed(arrayOf(false, chain.getArg(1)))
+                    else chain.proceed()
+                }?.let(handles::add)
+            }
+    }
+
     /**
      * Parses `spoofMarketDevice` into `(deviceCodename, modelName)`:
      * - `"device|model"` or `"device:model"` or `"device/model"` -> explicit `(device, model)`.
@@ -736,5 +781,14 @@ class MarketHookStrategy : HookStrategy {
         }
         if (json.has("listApp")) json.put("listApp", cleaned)
         if (json.has("list")) json.put("list", cleaned)
+    }
+}
+
+internal fun browserAdFlag(method: java.lang.reflect.Method): Boolean? {
+    if (method.parameterCount != 0 || method.returnType != Boolean::class.javaPrimitiveType) return null
+    return when (method.name) {
+        "isBrowserMarketAdOff", "isBrowserSourceFileAdOff" -> true
+        "isSourceFileShowAdStyle", "needShowAdsWithSourceFile" -> false
+        else -> null
     }
 }

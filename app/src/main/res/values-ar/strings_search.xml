@@ -112,7 +112,7 @@
     <string name="search_kw_pkg_offline">بلا إنترنت دون اتصال بدون شبكة تثبيت سريع تخطي الفحص انترنت اداة بمحاكاة عدم</string>
     <string name="search_kw_pkg_spoof_source">مصدر التثبيت تزييف انتحال أداة التثبيت متجر التطبيقات اداة لاداة</string>
     <string name="search_kw_mkt_splash">متجر التطبيقات market إعلانات البداية بدء التشغيل اعلانات تخطي إزالة</string>
-    <string name="search_kw_mkt_ads">متجر التطبيقات رائج شائع بحث صفحة حسابي ترويج الموجز بطاقات مقترحة لافتة إعلانات اعلانات تنظيف إزالة</string>
+    <string name="search_kw_mkt_ads">متجر التطبيقات رائج شائع بحث صفحة حسابي ترويج الموجز بطاقات مقترحة لافتة إعلانات اعلانات تنظيف إزالة المتصفح تنزيل APK توصيات التطبيقات</string>
     <string name="search_kw_mkt_upd_dialog">متجر التطبيقات تحديث نافذة منبثقة ليلي مقترح حظر المنبثقة</string>
     <string name="search_kw_mkt_hide_sec">صفحة حسابي فحص الأمان إزالة بطاقة الامان ازالة اخفاء</string>
     <string name="search_kw_mkt_bg_monitor">متجر التطبيقات الخلفية مراقبة تثبيت إزالة إلغاء packagemonitor الخصوصية ازالة الغاء ايقاف والازالة</string>
@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch downgrade إصدار أقدم قديم رجوع تثبيت الاحتفاظ بالبيانات اصدار اقدم الى</string>
     <string name="search_kw_fw_corepatch_sign">corepatch توقيع مختلف عدم تطابق تثبيت فوق توقيع مشترك targetsdk منخفض</string>
     <string name="search_kw_fw_native_installer">أداة التثبيت الأصلية افتراضي إلغاء تثبيت إزالة تطبيقات النظام adb فحص التحقق من النطاق الدومين فتح الروابط اداة الاصلية الغاء ازالة</string>
+    <string name="search_kw_screenshot_hide_status_bar">لقطة شاشة كاملة إخفاء شريط الحالة</string>
     <string name="search_kw_fw_flag_secure">flag_secure لقطة شاشة تسجيل الشاشة نافذة آمنة محظور شاشة سوداء امنة والامان</string>
     <string name="search_kw_fw_strong_auth">72 ساعة شاشة القفل كلمة المرور بصمة الوجه مصادقة العرض فوق التطبيقات الأخرى إشعار الاخرى اشعار ايقاف والامان</string>
     <string name="search_kw_fw_stop_force_store">market رابط منع إعادة توجيه متجر xiaomi اختيار التطبيق تنزيل خارجي اعادة الاجباري الى والامان الانتقال والتنزيلات</string>

@@ -141,6 +141,19 @@ fun ClockPage(
                 )
                 if (config.centerShadeClock) {
                     ShadeClockPreview(config)
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.shade_clock_size),
+                        summary = stringResource(R.string.shade_clock_size_summary),
+                        value = (config.centerShadeClockScale * 100f).roundToInt().toFloat(),
+                        valueRange = 70f..130f,
+                        defaultValue = 100f,
+                        unitSuffix = "%",
+                        isInteger = true,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { if (it.roundToInt() == 100) stringResource(R.string.value_default_100_percent) else "${it.roundToInt()}%" },
+                        onValueChangeFinished = { v -> onUpdate { it.copy(centerShadeClockScale = v.roundToInt() / 100f) } }
+                    )
+                    HyperGoDivider()
                     val hint = stringResource(R.string.date_pattern_hint)
                     HyperGoTextInputItem(
                         title = stringResource(R.string.shade_date_format),

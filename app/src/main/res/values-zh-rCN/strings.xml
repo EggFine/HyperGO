@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知中心大时钟居中</string>
     <string name="center_shade_clock_summary">竖屏下拉时，日期在上，时间在下</string>
+    <string name="shade_clock_size">通知中心大时钟大小</string>
+    <string name="shade_clock_size_summary">空间不足时自动缩小，避免遮挡日期和运营商</string>
     <string name="custom_status_bar_clock">自定义状态栏时钟</string>
     <string name="advanced_mode">自定义时间格式</string>
     <string name="advanced_mode_summary">自己填写时间和日期的格式</string>
@@ -842,7 +844,7 @@
     <string name="custom_installer_package_name_hint">不选则使用原本的来源</string>
     <string name="skip_splash_ads">隐藏开屏广告</string>
     <string name="clean_up_search_and_recommendation_ads">隐藏搜索和推荐广告</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">包括热词、搜索推荐、「我的」页推广和横幅</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">包括搜索热词、推荐卡片、「我的」页推广、横幅和浏览器下载 APK 时的应用推荐</string>
     <string name="block_update_pop_ups_and_auto">隐藏更新弹窗和自动更新卡片</string>
     <string name="hide_app_security_check">隐藏应用安全检测</string>
     <string name="hide_app_security_check_summary">从「我的」页和设置中移除</string>
@@ -953,6 +955,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">运行 adb install 时，手机上不再弹出确认</string>
     <string name="disable_forced_app_link_domain_verification">允许用任意应用打开网页链接</string>
     <string name="disable_forced_app_link_domain_verification_summary">链接不再固定由官方应用打开，可以选择浏览器或其他应用</string>
+    <string name="scope_screenshot">系统截屏</string>
+    <string name="screenshot_hide_status_bar">截屏时隐藏状态栏</string>
+    <string name="screenshot_hide_status_bar_summary">普通全屏截图不显示状态栏，保留原图尺寸</string>
     <string name="allow_screenshots_and_recording_on_protected">允许在受保护页面截屏和录屏</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">投屏和录屏时不再黑屏</string>
     <string name="disable_72_hour_lock_screen_password">阻止每 72 小时要求输入密码</string>

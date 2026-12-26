@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">توسيط الساعة الكبيرة في لوحة الإشعارات</string>
     <string name="center_shade_clock_summary">في الوضع الرأسي يظهر التاريخ فوق الوقت في منتصف لوحة الإشعارات</string>
+    <string name="shade_clock_size">حجم ساعة لوحة الإشعارات</string>
+    <string name="shade_clock_size_summary">يتقلص حجم الساعة تلقائيًا عندما لا توجد مساحة كافية</string>
     <string name="custom_status_bar_clock">تخصيص ساعة شريط الحالة</string>
     <string name="advanced_mode">تخصيص صيغة الوقت</string>
     <string name="advanced_mode_summary">أدخل صيغ الوقت والتاريخ بنفسك</string>
@@ -842,7 +844,7 @@
     <string name="custom_installer_package_name_hint">يُستخدم المصدر الأصلي إذا لم تختر تطبيقًا</string>
     <string name="skip_splash_ads">إخفاء إعلانات البداية</string>
     <string name="clean_up_search_and_recommendation_ads">إخفاء إعلانات البحث والاقتراحات</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">تشمل الكلمات الرائجة واقتراحات البحث وترويجات صفحة «حسابي» واللافتات الإعلانية</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">يشمل عمليات البحث الرائجة والاقتراحات واللافتات وتوصيات التطبيقات عند تنزيل ملفات APK من المتصفح</string>
     <string name="block_update_pop_ups_and_auto">إخفاء نوافذ التحديث وبطاقات التحديث التلقائي</string>
     <string name="hide_app_security_check">إخفاء فحص أمان التطبيقات</string>
     <string name="hide_app_security_check_summary">يزيله من صفحة «حسابي» ومن الإعدادات</string>
@@ -953,6 +955,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">لا يطلب الهاتف التأكيد عند تنفيذ adb install</string>
     <string name="disable_forced_app_link_domain_verification">السماح لأي تطبيق بفتح روابط الويب</string>
     <string name="disable_forced_app_link_domain_verification_summary">لا ترتبط الروابط بالتطبيق الرسمي، فيمكنك اختيار متصفح أو تطبيق آخر</string>
+    <string name="scope_screenshot">لقطة شاشة النظام</string>
+    <string name="screenshot_hide_status_bar">إخفاء شريط الحالة في لقطات الشاشة</string>
+    <string name="screenshot_hide_status_bar_summary">يخفي شريط الحالة عند التقاط الشاشة بأكملها ويحافظ على أبعاد الصورة</string>
     <string name="allow_screenshots_and_recording_on_protected">السماح بالتقاط الشاشة وتسجيلها في الصفحات المحمية</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">لا تظهر شاشة سوداء عند البث أو التسجيل</string>
     <string name="disable_72_hour_lock_screen_password">منع طلب كلمة المرور كل 72 ساعة</string>

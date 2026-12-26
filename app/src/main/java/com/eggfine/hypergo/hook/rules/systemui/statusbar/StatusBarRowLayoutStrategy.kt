@@ -250,9 +250,12 @@ class StatusBarRowLayoutStrategy : HookStrategy {
     /** @param expansion 0 when the clock sits in the status bar, 1 when the shade is open */
     private fun syncLargeClock(controller: Any, expansion: Float, sb: StatusBarConfig) {
         val header = ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(controller, "headerController"), "get")
-        val large = ReflectHelper.getFieldValue<TextView>(header, "notificationBigTime") ?: return
+        val large = ReflectHelper.getFieldValue<TextView>(header, "notificationBigTime")
+            ?: ReflectHelper.getFieldValue<TextView>(
+                ReflectHelper.getFieldValue<Any>(header, "notificationHeaderView"), "mBigTime"
+            ) ?: return
         val base = rowClockTransform(controller, large, expansion, sb)
-        var pair = centered.get()
+        var pair = centered.get()?.takeUnless { it.released }
         if (pair != null && (!sb.centerShadeClock || pair.clock !== large)) {
             pair.release()
             centered.clear()
@@ -261,6 +264,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         if (sb.centerShadeClock && pair == null) {
             val host = large.parent as? ViewGroup
             val date = ReflectHelper.getFieldValue<TextView>(header, "notificationDateTime")
+                ?: ReflectHelper.getFieldValue<TextView>(host, "mDateView")
             if (host != null && date != null && date !== large && date.parent === host) {
                 pair = CenteredShadeClock(
                     host, large, date,
@@ -273,7 +277,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
                 HookLogger.debug { "event=shade_clock_unavailable reason=header_views_missing" }
             }
         }
-        pair?.update(expansion)
+        pair?.update(expansion, sb.centerShadeClockScale)
         if (base != IDENTITY || RowTransforms.isApplied(large)) RowTransforms.attach(large, base)
     }
 

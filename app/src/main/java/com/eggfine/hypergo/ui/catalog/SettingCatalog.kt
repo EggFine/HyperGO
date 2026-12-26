@@ -305,6 +305,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     statusBar(HyperGoSubPage.CLOCK) {
         switch(R.string.center_shade_clock, { centerShadeClock }, { copy(centerShadeClock = it) })
         within(R.string.center_shade_clock, { centerShadeClock }) {
+            entry(R.string.shade_clock_size, { centerShadeClockScale }, { copy(centerShadeClockScale = it) }) { percent(it) }
             text(R.string.shade_date_format, { centerShadeDatePattern }, { copy(centerShadeDatePattern = it) })
         }
         switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })
@@ -911,6 +912,10 @@ private fun MutableList<SettingEntry>.privacyEntries() {
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SYSTEM_TOOLS, { utilitiesIme }, { copy(utilitiesIme = it) }) {
         switch(R.string.unlock_mi_fido_passkeys_third_party, { miFidoUnlockPasskeys }, { copy(miFidoUnlockPasskeys = it) })
+    }
+
+    system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SCREENSHOT, { utilitiesIme }, { copy(utilitiesIme = it) }) {
+        switch(R.string.screenshot_hide_status_bar, { hideStatusBarInScreenshots }, { copy(hideStatusBarInScreenshots = it) })
     }
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.PHONE, { framework }, { copy(framework = it) }) {

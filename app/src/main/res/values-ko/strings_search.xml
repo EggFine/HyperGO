@@ -112,7 +112,7 @@
     <string name="search_kw_pkg_offline">오프라인 인터넷 없음 빠른 설치 온라인 검사 건너뛰기 위장으로</string>
     <string name="search_kw_pkg_spoof_source">설치 출처 소스 위장 변조 스푸핑 설치 프로그램 앱 스토어 출처</string>
     <string name="search_kw_mkt_splash">앱 스토어 market 마켓 시작 화면 스플래시 광고 실행 광고 건너뛰기 제거</string>
-    <string name="search_kw_mkt_ads">앱 스토어 인기 검색어 검색 마이 페이지 홍보 피드 추천 카드 배너 광고 제거</string>
+    <string name="search_kw_mkt_ads">앱 스토어 인기 검색어 검색 마이 페이지 홍보 피드 추천 카드 배너 광고 제거 브라우저 APK 다운로드 추천</string>
     <string name="search_kw_mkt_upd_dialog">스토어 업데이트 팝업 야간 업데이트 추천 업데이트 차단</string>
     <string name="search_kw_mkt_hide_sec">마이 페이지 보안 검사 제거 카드</string>
     <string name="search_kw_mkt_bg_monitor">앱 스토어 백그라운드 감시 모니터링 설치 제거 삭제 packagemonitor 개인정보 보호 중지</string>
@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch 코어패치 다운그레이드 설치 이전 구버전 데이터 유지</string>
     <string name="search_kw_fw_corepatch_sign">corepatch 코어패치 서명 불일치 덮어쓰기 설치 공유 서명 낮은 targetsdk</string>
     <string name="search_kw_fw_native_installer">순정 설치 프로그램 기본 구성요소 시스템 앱 제거 삭제 adb 설치 확인 도메인 확인 링크 열기</string>
+    <string name="search_kw_screenshot_hide_status_bar">스크린샷 상태 표시줄 숨김 전체 화면 캡처</string>
     <string name="search_kw_fw_flag_secure">flag_secure 스크린샷 캡처 화면 녹화 보안 창 캡처 차단 검은 화면</string>
     <string name="search_kw_fw_strong_auth">72시간 72 잠금 화면 비밀번호 지문 얼굴 인식 강력한 인증 다른 앱 위에 표시 알림 확인 끄기</string>
     <string name="search_kw_fw_stop_force_store">마켓 market 링크 리디렉션 강제 이동 중지 xiaomi 샤오미 스토어 앱 선택 타사 서드파티 다운로더 앱으로 방지</string>

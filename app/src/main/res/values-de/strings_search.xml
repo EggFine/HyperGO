@@ -112,7 +112,7 @@
     <string name="search_kw_pkg_offline">offline ohne netzwerk internet schnellinstallation überspringen online prüfung vortäuschen</string>
     <string name="search_kw_pkg_spoof_source">installationsquelle quelle vortäuschen fälschen spoof installer app store</string>
     <string name="search_kw_mkt_splash">app store market splash werbung startwerbung Splash-Werbung überspringen entfernen</string>
-    <string name="search_kw_mkt_ads">app store trend suche ich seite werbung promo feed empfehlung karten banner entfernen</string>
+    <string name="search_kw_mkt_ads">app store trend suche ich seite werbung promo feed empfehlung karten banner entfernen Browser APK Download Empfehlungen</string>
     <string name="search_kw_mkt_upd_dialog">store update popup pop-up nacht aktualisierung empfohlen blockieren</string>
     <string name="search_kw_mkt_hide_sec">ich seite sicherheitsprüfung sicherheit karte entfernen</string>
     <string name="search_kw_mkt_bg_monitor">app store hintergrund überwachung installation deinstallation packagemonitor datenschutz Installationsüberwachung stoppen</string>
@@ -186,6 +186,7 @@
     <string name="search_kw_fw_corepatch_downgrade">corepatch downgrade installation alte ältere version daten behalten</string>
     <string name="search_kw_fw_corepatch_sign">corepatch signatur abweichend überschreiben installation gemeinsame signatur niedriges targetsdk</string>
     <string name="search_kw_fw_native_installer">nativer installer standard komponente deinstallieren system apps adb install prüfung domain verifizierung links öffnen</string>
+    <string name="search_kw_screenshot_hide_status_bar">Screenshot Statusleiste verbergen Vollbild Bildschirmaufnahme</string>
     <string name="search_kw_fw_flag_secure">flag_secure screenshot bildschirmaufnahme sicheres fenster blockiert schwarzer bildschirm</string>
     <string name="search_kw_fw_strong_auth">72 stunden sperrbildschirm passwort fingerabdruck gesicht starke authentifizierung über anderen apps einblenden benachrichtigung am deaktivieren</string>
     <string name="search_kw_fw_stop_force_store">market link weiterleitung verhindern xiaomi store app auswahl drittanbieter downloader Erzwungene Wechsel Downloads</string>

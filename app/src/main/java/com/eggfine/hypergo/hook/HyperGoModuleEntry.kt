@@ -52,6 +52,7 @@ import com.eggfine.hypergo.hook.rules.misc.MiFidoPasskeyHookStrategy
 import com.eggfine.hypergo.hook.rules.misc.PasswordsHookStrategy
 import com.eggfine.hypergo.hook.rules.misc.PhraseHookStrategy
 import com.eggfine.hypergo.hook.rules.misc.RemoteControllerHookStrategy
+import com.eggfine.hypergo.hook.rules.misc.ScreenshotStatusBarStrategy
 import com.eggfine.hypergo.hook.rules.misc.SystemImeOptimizationStrategy
 import com.eggfine.hypergo.hook.rules.packageinstaller.PackageInstallerHookStrategy
 import com.eggfine.hypergo.hook.rules.search.IntentResolverShareStrategy
@@ -60,6 +61,7 @@ import com.eggfine.hypergo.hook.rules.security.GuardProviderHookStrategy
 import com.eggfine.hypergo.hook.rules.security.JoyoseCloudControlStrategy
 import com.eggfine.hypergo.hook.rules.security.MiTrustServiceHookStrategy
 import com.eggfine.hypergo.hook.rules.security.MiuiAnalyticsHookStrategy
+import com.eggfine.hypergo.hook.rules.security.PowerRankingStrategy
 import com.eggfine.hypergo.hook.rules.security.SecurityAddToolboxStrategy
 import com.eggfine.hypergo.hook.rules.security.SecurityCenterCleanAndPowerStrategy
 import com.eggfine.hypergo.hook.rules.security.SecurityCenterHookStrategy
@@ -189,6 +191,7 @@ class HyperGoModuleEntry : XposedModule() {
             // Cloud Control, Anti-Fraud, Security Center, SecurityAdd & Telemetry
             SecurityCenterHookStrategy(),
             SecurityCenterCleanAndPowerStrategy(),
+            PowerRankingStrategy(),
             SecurityCenterNetworkAssistantStrategy(),
             SecurityAddToolboxStrategy(),
             GuardProviderHookStrategy(),
@@ -213,6 +216,7 @@ class HyperGoModuleEntry : XposedModule() {
             IntentResolverShareStrategy(),
             QuickSearchEngineStrategy(),
             RemoteControllerHookStrategy(),
+            ScreenshotStatusBarStrategy(),
             BarrageHookStrategy(),
             BackupHookStrategy(),
             HuanjiHookStrategy(),

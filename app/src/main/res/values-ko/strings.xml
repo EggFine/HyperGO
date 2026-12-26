@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">알림창 큰 시계 가운데 정렬</string>
     <string name="center_shade_clock_summary">세로 모드에서 날짜를 시간 위에 놓고 가운데에 표시합니다</string>
+    <string name="shade_clock_size">알림 센터 시계 크기</string>
+    <string name="shade_clock_size_summary">날짜나 통신사 이름과 겹치지 않도록 자동으로 줄입니다</string>
     <string name="custom_status_bar_clock">사용자 지정 상태 표시줄 시계</string>
     <string name="advanced_mode">사용자 지정 시간 형식</string>
     <string name="advanced_mode_summary">시간과 날짜 형식을 직접 입력합니다</string>
@@ -842,7 +844,7 @@
     <string name="custom_installer_package_name_hint">앱을 선택하지 않으면 원래 출처를 사용</string>
     <string name="skip_splash_ads">시작 화면 광고 숨기기</string>
     <string name="clean_up_search_and_recommendation_ads">검색 및 추천 광고 숨기기</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">인기 검색어, 검색 추천, 마이 페이지 홍보, 배너가 포함됩니다</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">인기 검색어, 검색 추천, 프로필 배너와 브라우저에서 APK를 다운로드할 때 표시되는 앱 추천을 숨깁니다</string>
     <string name="block_update_pop_ups_and_auto">업데이트 팝업 및 자동 업데이트 카드 숨기기</string>
     <string name="hide_app_security_check">앱 보안 검사 숨기기</string>
     <string name="hide_app_security_check_summary">마이 페이지와 설정에서 제거합니다</string>
@@ -953,6 +955,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">adb install을 실행해도 휴대전화에서 더 이상 확인을 요청하지 않습니다</string>
     <string name="disable_forced_app_link_domain_verification">모든 앱에서 웹 링크 열기 허용</string>
     <string name="disable_forced_app_link_domain_verification_summary">링크가 더 이상 공식 앱에 묶이지 않아 브라우저나 다른 앱을 선택할 수 있습니다</string>
+    <string name="scope_screenshot">시스템 스크린샷</string>
+    <string name="screenshot_hide_status_bar">스크린샷에서 상태 표시줄 숨기기</string>
+    <string name="screenshot_hide_status_bar_summary">전체 화면 캡처 시 이미지 크기를 유지하고 상태 표시줄을 숨깁니다</string>
     <string name="allow_screenshots_and_recording_on_protected">보호된 페이지의 스크린샷 및 녹화 허용</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">화면을 전송하거나 녹화할 때 검은 화면이 더 이상 나타나지 않습니다</string>
     <string name="disable_72_hour_lock_screen_password">72시간마다 비밀번호 요청 차단</string>

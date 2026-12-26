@@ -612,6 +612,8 @@
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Center large notification clock</string>
     <string name="center_shade_clock_summary">In portrait, center the date above the time in the notification shade</string>
+    <string name="shade_clock_size">Notification shade clock size</string>
+    <string name="shade_clock_size_summary">The clock shrinks to fit when space is limited</string>
     <string name="custom_status_bar_clock">Custom status bar clock</string>
     <string name="advanced_mode">Custom time format</string>
     <string name="advanced_mode_summary">Enter the time and date formats yourself</string>
@@ -842,7 +844,7 @@
     <string name="custom_installer_package_name_hint">The original source is used if no app is chosen</string>
     <string name="skip_splash_ads">Hide splash ads</string>
     <string name="clean_up_search_and_recommendation_ads">Hide search and recommendation ads</string>
-    <string name="clean_up_search_and_recommendation_ads_summary">Includes trending terms, search suggestions, Me page promos and banners</string>
+    <string name="clean_up_search_and_recommendation_ads_summary">Hides trending searches, suggestions, profile banners and app recommendations during APK downloads from the browser</string>
     <string name="block_update_pop_ups_and_auto">Hide update pop-ups and auto-update cards</string>
     <string name="hide_app_security_check">Hide the app security check</string>
     <string name="hide_app_security_check_summary">Removes it from the Me page and settings</string>
@@ -953,6 +955,9 @@
     <string name="bypass_adb_and_shell_install_checks_summary">The phone no longer asks when you run adb install</string>
     <string name="disable_forced_app_link_domain_verification">Allow any app to open web links</string>
     <string name="disable_forced_app_link_domain_verification_summary">Links are no longer tied to the official app, so you can choose a browser or another app</string>
+    <string name="scope_screenshot">System Screenshot</string>
+    <string name="screenshot_hide_status_bar">Hide the status bar in screenshots</string>
+    <string name="screenshot_hide_status_bar_summary">Omits the status bar from full-screen captures and keeps the original image size</string>
     <string name="allow_screenshots_and_recording_on_protected">Allow screenshots and recording on protected pages</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">No more black screen when casting or recording</string>
     <string name="disable_72_hour_lock_screen_password">Block the 72-hour password prompt</string>

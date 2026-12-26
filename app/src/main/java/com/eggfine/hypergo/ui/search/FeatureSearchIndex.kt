@@ -332,6 +332,12 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.CLOCK
         ),
         SearchableFeature(
+            id = "shade_clock_size",
+            titleRes = R.string.shade_clock_size,
+            keywordsRes = R.string.search_kw_center_shade_clock,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
             id = "shade_date_format",
             titleRes = R.string.shade_date_format,
             keywordsRes = R.string.token_lunar,
@@ -2258,6 +2264,14 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.LOCK_PRIVACY,
             getSystemBool = { it.utilitiesIme.miFidoUnlockPasskeys },
             setSystemBool = { c, v -> c.copy(utilitiesIme = c.utilitiesIme.copy(miFidoUnlockPasskeys = v)) }
+        ),
+        SearchableFeature(
+            id = "screenshot_hide_status_bar",
+            titleRes = R.string.screenshot_hide_status_bar,
+            keywordsRes = R.string.search_kw_screenshot_hide_status_bar,
+            targetPage = HyperGoSubPage.LOCK_PRIVACY,
+            getSystemBool = { it.utilitiesIme.hideStatusBarInScreenshots },
+            setSystemBool = { c, v -> c.copy(utilitiesIme = c.utilitiesIme.copy(hideStatusBarInScreenshots = v)) }
         ),
         SearchableFeature(
             id = "fw_flag_secure",

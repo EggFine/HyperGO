@@ -6,7 +6,8 @@ internal data class ShadeClockLayout(
     val date: Shift,
     private val aboveClock: Float,
     /** Outer edge to keep fixed when the carrier shares the centered date row. */
-    val carrierEdge: Int? = null
+    val carrierEdge: Int? = null,
+    val carrierDy: Float = 0f
 ) {
     val moveCarrierWithDate get() = carrierEdge != null
     data class Box(val left: Int, val top: Int, val width: Int, val height: Int) {
@@ -28,12 +29,14 @@ internal data class ShadeClockLayout(
         /** The carrier shares the stock date row. A long operator name need not narrow the time row. */
         fun fit(
             width: Int, top: Int, bottom: Int, sideInset: Int, gap: Float,
-            clock: Box, date: Box, rtl: Boolean, carriers: List<Box> = emptyList(), privacy: Box? = null
+            clock: Box, date: Box, rtl: Boolean, carriers: List<Box> = emptyList(), privacy: Box? = null,
+            size: Float = 1f
         ): ShadeClockLayout? {
             val available = width - 2 * sideInset
             if (available <= 0 || clock.width <= 0 || clock.height <= 0 ||
                 date.width !in 1..available || date.height <= 0
             ) return null
+            val requested = (size.takeIf { it.isFinite() } ?: 1f).coerceIn(.7f, 1.3f)
             val center = width * .5f
             val margin = gap * 2
             fun Box.hits(rowCenter: Float, halfWidth: Float, y: Float, h: Float) =
@@ -42,8 +45,8 @@ internal data class ShadeClockLayout(
 
             fun place(end: Float, maxWidth: Float, compact: Boolean = false): ShadeClockLayout? {
                 val room = end - top - gap - date.height
-                val scale = minOf(1.08f, maxWidth / clock.width, room / clock.height)
-                if (scale < .80f) return null
+                val scale = minOf(1.08f * requested, maxWidth / clock.width, room / clock.height)
+                if (scale < .70f) return null
                 val h = clock.height * scale
                 val timeTop = end - h
                 val dateTop = timeTop - gap - date.height
@@ -52,23 +55,35 @@ internal data class ShadeClockLayout(
                 if (privacy != null && (privacy.blocksClock() || privacy.blocksDate())) return null
                 var edge: Int? = null
                 var dateScale = 1f
+                var carrierDy = 0f
                 if (carriers.any { it.blocksClock() || it.blocksDate() }) {
                     val left = carriers.minOf { it.left }
                     val right = carriers.maxOf { it.right }
-                    edge = if (left >= center) right else if (right <= center) left else return null
+                    edge = when {
+                        left >= center -> right
+                        right <= center -> left
+                        compact -> if (rtl) left else right
+                        else -> return null
+                    }
                     // With a long lunar date, shrink both labels equally around their respective
                     // anchors. The date stays centered and the operator stays at the outer edge.
                     val space = kotlin.math.abs(edge - center) - margin
                     dateScale = minOf(1f, space / (date.width / 2f + right - left))
-                    if (dateScale < (if (compact) .84f else 1f)) return null
-                    val dy = dateTop - date.top
+                    if (dateScale < (if (compact) .72f else 1f)) return null
+                    // Operators can use a different font and baseline from the date.
+                    val carrierCenter = (carriers.minOf { it.top } + carriers.maxOf { it.bottom }) * .5f
+                    carrierDy = date.centerY - carrierCenter
+                    val rowCenter = dateTop + date.height * .5f
                     for (label in carriers) {
-                        if (label.top + dy < top - .5f || label.bottom + dy > timeTop ||
-                            privacy?.hits(label.centerX, label.width / 2f, label.top + dy, label.height.toFloat()) == true
+                        val y = rowCenter + (label.top - carrierCenter) * dateScale
+                        val hh = label.height * dateScale
+                        val x = edge + (label.centerX - edge) * dateScale
+                        if (y < top - .5f || y + hh > timeTop ||
+                            privacy?.hits(x, label.width * dateScale / 2f, y, hh) == true
                         ) return null
                     }
                 }
-                return layout(clock, date, rtl, scale, center, end, gap, edge, dateScale)
+                return layout(clock, date, rtl, scale, center, end, gap, edge, dateScale, carrierDy)
             }
 
             place(bottom.toFloat(), available.toFloat())?.let { return it }
@@ -83,7 +98,7 @@ internal data class ShadeClockLayout(
 
         private fun layout(
             clock: Box, date: Box, rtl: Boolean, scale: Float, center: Float, bottom: Float,
-            gap: Float, carrierEdge: Int?, dateScale: Float
+            gap: Float, carrierEdge: Int?, dateScale: Float, carrierDy: Float
         ): ShadeClockLayout {
             val clockHeight = clock.height * scale
             // RowTransforms scales about the start edge, not the middle of the text.
@@ -96,7 +111,8 @@ internal data class ShadeClockLayout(
                 ),
                 date = Shift(center - date.centerX, bottom - clockHeight - gap - date.height * .5f - date.centerY, dateScale),
                 aboveClock = clock.top - gap - date.height - date.top,
-                carrierEdge = carrierEdge
+                carrierEdge = carrierEdge,
+                carrierDy = carrierDy
             )
         }
 

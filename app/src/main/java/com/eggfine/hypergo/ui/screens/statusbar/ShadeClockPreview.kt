@@ -84,7 +84,7 @@ internal fun ShadeClockPreview(config: StatusBarConfig) {
                 color = colors.primaryText, fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Center, fontFeatureSettings = "tnum"
             ),
-            autoSize = TextAutoSize.StepBased(16.sp, 46.sp, 1.sp),
+            autoSize = TextAutoSize.StepBased(16.sp, (46f * config.centerShadeClockScale).sp, 1.sp),
             maxLines = 2, softWrap = false
         )
     }
