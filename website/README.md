@@ -34,6 +34,9 @@ Cloudflare 后台的构建设置：
 | Build command     | `bun run build`                                         |
 | Deploy command    | `npx wrangler deploy`                                   |
 | Build watch paths | 只包含 `website/*, docs/design/screens/*`               |
+| 分支预览构建      | 关闭                                                    |
+
+分支预览构建在 Settings > Build > Branch control 里，由 Enable Preview Builds 控制。打开后，每个分支的提交都会触发一次构建并失败，PR 上会一直显示失败的检查。
 
 换域名时，`src/lib/address.ts`、`public/robots.txt` 和 `wrangler.jsonc` 三处一起改。
 
