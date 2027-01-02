@@ -3,6 +3,7 @@ app_theme String
 brw_block_update_check Boolean
 brw_enable_debug_prerelease Boolean
 brw_fix_back_disable_blacklist Boolean
+brw_fix_back_key Boolean
 brw_hide_simple_home_header Boolean
 brw_restore_search_selection Boolean
 brw_skip_splash_ads Boolean
@@ -19,6 +20,7 @@ com_phone_dual_sim_volte_data_switch Boolean
 com_phone_unlock_network_menus Boolean
 com_phone_unlock_smart_dual_sim_wlan Boolean
 con_bt_enhance_airpods_headset Boolean
+con_bt_read_all_notifs Boolean
 con_bt_unlock_auracast Boolean
 con_bt_unlock_island_popup Boolean
 con_carwith_bypass_model_cloud Boolean
@@ -222,6 +224,7 @@ ncc_media_cover Boolean
 ncc_media_hide_output Boolean
 ncc_media_progress Integer
 ncc_mute_notif_screen_on Boolean
+ncc_shade_cards Boolean
 ncc_shade_wallpaper Boolean
 ncc_shade_wallpaper_fade Boolean
 ncc_unlock_notif_max_count Boolean
@@ -242,6 +245,7 @@ pkg_spoof_source String
 pkg_treat_as_system Boolean
 predictive_back_enabled Boolean
 sb_alarm_pre_ring_h Integer
+sb_bat_detail_before_icon String
 sb_bat_detail_bold Boolean
 sb_bat_detail_chg_only Boolean
 sb_bat_detail_clock Boolean
@@ -322,7 +326,9 @@ sb_fw_date Integer
 sb_fw_mobile_type Integer
 sb_fw_net_speed Integer
 sb_gesture_double Integer
+sb_gesture_double_action String
 sb_gesture_single Integer
+sb_gesture_single_action String
 sb_hide_strong_toast Boolean
 sb_icon_auto_move_inv Boolean
 sb_icon_hide_cc String
@@ -432,6 +438,8 @@ sec_deny_xsof_query Boolean
 sec_enhance_app_info_geek Boolean
 sec_hide_low_battery_20_dialog Boolean
 sec_hide_screen_share_island Boolean
+sec_keep_a11y_services Boolean
+sec_lift_video_heat_limit Boolean
 sec_lock_score_100 Boolean
 sec_lock_screen_shuffle_pin Boolean
 sec_lock_screen_slide_pin Boolean

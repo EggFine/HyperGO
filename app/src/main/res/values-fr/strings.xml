@@ -2115,6 +2115,7 @@
     <string name="release_1_6_2">Fonds d’écran Alive à créer soi-même, sonneries Flyme, prise en charge des nouvelles applis système et correction du plantage de l’interface système avec 5 tuiles par ligne</string>
     <string name="release_1_6_3">Centre de contrôle et sons de notification de Flyme, disposition personnalisée du centre de contrôle et correction du signal mobile affiché sur l’icône Wi-Fi</string>
     <string name="release_1_6_4">Code PIN de l’écran de verrouillage en glissant, fenêtres comme sur Flyme, fréquence de rafraîchissement par appli, partage des paquets d’applis et correction des coins des icônes système Flyme</string>
+    <string name="release_1_6_5">Renommage des icônes d’applis, marges aux deux bouts de la barre d’état, cartes de notification Flyme, retour possible après une grande modification, et correction du masquage des alertes de batterie faible et de l’installateur natif, restés sans effet</string>
     <string name="channel_enable_first">Activez d’abord cette catégorie de notifications</string>
     <string name="channel_save_failed">Enregistrement impossible. Rouvrez cette page.</string>
     <string name="screen_duration_value">Durée d’écran : %1$s</string>
