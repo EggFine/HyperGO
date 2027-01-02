@@ -40,7 +40,7 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 - **Two rows**: icons live in four areas and are arranged by dragging. The height stays the same
 - **Combined icon**: battery, Wi-Fi and the signal of both SIMs in one icon, with six presets. Styles can be shared as a code
 - **Clock**: combine the date, lunar date, weather, battery values, countdowns and your own words, each with its own font and color
-- **Row adjustments**: set the size and height of the whole row, then fine-tune single icons on top of that
+- **Row adjustments**: set the size, height and side margins of the whole row, then fine-tune single icons on top of that
 - **Battery, signal, network speed**: many styles, with a live preview of the status bar right in the settings
 
 **HyperIsland, home screen and gestures**
@@ -78,7 +78,7 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 - **“My device” page**: change the background, texts and cards, with eight built-in templates
 - **Font workshop, live wallpapers, hidden options in the Settings app**
 - **Lock screen PIN**: shuffle the digits, or slide over them to type as in Flyme
-- **Apps**: set the highest refresh rate per app, share an app’s package from its icon, and keep only the apps you want in the text selection menu
+- **Apps**: set the highest refresh rate per app, rename app icons, share an app’s package from its icon, and keep only the apps you want in the text selection menu
 - **Less noise**: ads and recommendations in system apps, blocks and prompts when you install apps
 - **Connected devices**: XiaoAi, Bluetooth headsets, CarWith, HyperConnect, rear display
 
@@ -96,8 +96,8 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 | :-- | :-- |
 | **Status bar** | Layout, Two rows, Combined icon, Visible icons, Icon arrangement, Tap gestures, Clock, Font and weight, Mobile signal, Stacked signal, 5G / 4G label, Wi-Fi, Network speed, Battery, Live hardware info |
 | **HyperIsland** | Always-on HyperIsland, Island notifications, Floating windows and gestures |
-| **Home screen and gestures** | Gesture bar, Back gesture, AI key, One-handed small screen, Recents and App Vault, Floating windows |
-| **Notifications and Control Center** | Notification shade, Control Center, Control center layout, Lock screen flashlight |
+| **Home screen and gestures** | Gesture bar, Back gesture, AI key, One-handed small screen, Recents and App Vault, Floating windows, Home screen icons |
+| **Notifications and Control Center** | Notification shade, Control Center, Control center layout |
 | **Flyme features** | mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Flyme windows, Appearance and motion, Every Flyme, Notifications, Control center, Alive wallpapers, Flyme ringtones, Flyme notification sounds, System app icons, Flip a coin |
 | **AI and connected devices** | XiaoAi and Taplus, Bluetooth headsets, HyperConnect, CarWith, Rear display |
 | **Apps and installation** | Install restrictions, Package Installer, Hide ads, Xiaomi App Store, System updates, Browser and downloads, Themes, Font workshop |

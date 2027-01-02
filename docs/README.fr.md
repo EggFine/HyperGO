@@ -40,7 +40,7 @@ Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, le
 - **Deux lignes** : les icônes se répartissent en quatre zones et se placent en les faisant glisser. La hauteur ne change pas
 - **Icône combinée** : batterie, Wi-Fi et signal des deux SIM en une seule icône, avec six modèles. Les styles se partagent sous forme de code
 - **Horloge** : combinez librement date, calendrier lunaire, météo, données de batterie, comptes à rebours et vos propres textes, chacun avec sa police et sa couleur
-- **Réglages de la ligne** : réglez la taille et la hauteur de toute la ligne, puis affinez chaque icône
+- **Réglages de la ligne** : réglez la taille, la hauteur et les marges de toute la ligne, puis affinez chaque icône
 - **Batterie, signal, débit** : de nombreux styles, avec un aperçu en direct de la barre d’état dans les réglages
 
 **HyperIsland, écran d’accueil et gestes**
@@ -78,7 +78,7 @@ Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, le
 - **Page « Mon appareil »** : changez le fond, les textes et les cartes, avec huit modèles intégrés
 - **Atelier de polices, fonds animés, options cachées de l’appli Paramètres**
 - **Code PIN de l’écran de verrouillage** : mélangez les chiffres, ou saisissez-les en glissant comme sur Flyme
-- **Applis** : fixez la fréquence de rafraîchissement maximale de chaque appli, partagez son paquet depuis son icône et ne gardez que les applis voulues dans le menu de sélection de texte
+- **Applis** : fixez la fréquence de rafraîchissement maximale de chaque appli, renommez son icône, partagez son paquet depuis son icône et ne gardez que les applis voulues dans le menu de sélection de texte
 - **Moins de bruit** : publicités et recommandations des applis système, blocages et messages à l’installation
 - **Appareils connectés** : XiaoAi, casques Bluetooth, CarWith, HyperConnect, écran arrière
 
@@ -96,8 +96,8 @@ Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, le
 | :-- | :-- |
 | **Barre d’état** | Disposition, Deux lignes, Icône combinée, Icônes affichées, Disposition des icônes, Gestes d’appui, Horloge, Police et épaisseur, Signal mobile, Signal empilé, Libellé 5G / 4G, Wi-Fi, Débit réseau, Batterie, Infos matériel en direct |
 | **HyperIsland** | HyperIsland en permanence, Notifications HyperIsland, Fenêtres flottantes et gestes |
-| **Écran d’accueil et gestes** | Barre de gestes, Geste Retour, Touche IA, Petit écran à une main, Applis récentes et App Vault, Fenêtres flottantes |
-| **Notifications et centre de contrôle** | Volet des notifications, Centre de contrôle, Disposition du centre de contrôle, Lampe de poche de l’écran de verrouillage |
+| **Écran d’accueil et gestes** | Barre de gestes, Geste Retour, Touche IA, Petit écran à une main, Applis récentes et App Vault, Fenêtres flottantes, Icônes de l’écran d’accueil |
+| **Notifications et centre de contrôle** | Volet des notifications, Centre de contrôle, Disposition du centre de contrôle |
 | **Fonctions Flyme** | mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Fenêtres Flyme, Style et animations, Tous les Flyme, Notifications, Centre de contrôle, Fonds d’écran Alive, Sonneries Flyme, Sons de notification de Flyme, Icônes des applis système, Pile ou face |
 | **IA et appareils connectés** | XiaoAi et Taplus, Casques Bluetooth, HyperConnect, CarWith, Écran arrière |
 | **Applis et installation** | Restrictions d’installation, Installateur d’applis, Masquer les publicités, Boutique d’applis Xiaomi, Mises à jour système, Navigateur et téléchargements, Thèmes, Atelier de polices |

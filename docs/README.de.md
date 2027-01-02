@@ -40,7 +40,7 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 - **Zwei Zeilen**: Symbole verteilen sich auf vier Bereiche und werden per Ziehen angeordnet. Die Höhe bleibt gleich
 - **Kombiniertes Symbol**: Akku, Wi-Fi und das Signal beider SIMs in einem Symbol, mit sechs Vorlagen. Stile lassen sich als Code teilen
 - **Uhr**: Datum, Mondkalender, Wetter, Akkuwerte, Countdowns und eigene Texte frei kombinieren, jeweils mit eigener Schrift und Farbe
-- **Gesamte Leiste**: Größe und Höhe der ganzen Leiste einstellen und einzelne Symbole darauf aufbauend anpassen
+- **Gesamte Leiste**: Größe, Höhe und seitliche Ränder der ganzen Leiste einstellen und einzelne Symbole darauf aufbauend anpassen
 - **Akku, Signal, Datenrate**: viele Stile, mit einer Live-Vorschau der Statusleiste direkt in den Einstellungen
 
 **HyperIsland, Startbildschirm und Gesten**
@@ -78,7 +78,7 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 - **Seite „Mein Gerät“**: Hintergrund, Texte und Karten ändern, mit acht Vorlagen
 - **Schriftwerkstatt, Live-Hintergründe, versteckte Optionen der Einstellungen-App**
 - **PIN des Sperrbildschirms**: Ziffern mischen oder wie in Flyme durch Wischen eingeben
-- **Apps**: Höchste Bildwiederholrate pro App festlegen, App-Pakete über das Symbol teilen und im Textauswahlmenü nur gewünschte Apps behalten
+- **Apps**: Höchste Bildwiederholrate pro App festlegen, App-Symbole umbenennen, App-Pakete über das Symbol teilen und im Textauswahlmenü nur gewünschte Apps behalten
 - **Weniger Ablenkung**: Werbung und Empfehlungen in System-Apps, Sperren und Hinweise beim Installieren
 - **Verbundene Geräte**: XiaoAi, Bluetooth-Kopfhörer, CarWith, HyperConnect, Rückdisplay
 
@@ -96,8 +96,8 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 | :-- | :-- |
 | **Statusleiste** | Layout, Zwei Zeilen, Kombiniertes Symbol, Sichtbare Symbole, Symbolanordnung, Tippgesten, Uhr, Schriftart und Schriftstärke, Mobilfunksignal, Gestapeltes Signal, Netztyp (5G / 4G), Wi-Fi, Datenrate, Akku, Live-Hardwareinfos |
 | **HyperIsland** | Dauerhaftes HyperIsland, HyperIsland-Benachrichtigungen, Schwebende Fenster und Gesten |
-| **Startbildschirm und Gesten** | Gestenleiste, Zurück-Geste, KI-Taste, Kleiner Bildschirm für eine Hand, Letzte Apps und App Vault, Schwebende Fenster |
-| **Benachrichtigungen und Kontrollzentrum** | Benachrichtigungsleiste, Kontrollzentrum, Layout des Kontrollzentrums, Sperrbildschirm-Taschenlampe |
+| **Startbildschirm und Gesten** | Gestenleiste, Zurück-Geste, KI-Taste, Kleiner Bildschirm für eine Hand, Letzte Apps und App Vault, Schwebende Fenster, Symbole auf dem Startbildschirm |
+| **Benachrichtigungen und Kontrollzentrum** | Benachrichtigungsleiste, Kontrollzentrum, Layout des Kontrollzentrums |
 | **Flyme-Funktionen** | mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Flyme-Fenster, Design und Bewegung, Alle Flyme, Benachrichtigungen, Kontrollzentrum, Alive-Hintergründe, Flyme-Klingeltöne, Benachrichtigungstöne von Flyme, Symbole der System-Apps, Münzwurf |
 | **KI und verbundene Geräte** | XiaoAi und Taplus, Bluetooth-Kopfhörer, HyperConnect, CarWith, Rückdisplay |
 | **Apps und Installation** | Installationsbeschränkungen, Paket-Installer, Werbung ausblenden, Xiaomi App Store, Systemupdates, Browser und Downloads, Designs, Schriftwerkstatt |
