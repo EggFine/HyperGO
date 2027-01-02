@@ -18,7 +18,12 @@
             "note": "Positive values move down, negative values move up. The status bar on the lock screen moves along, Control Center stays the same"
           },
           {
-            "title": "Show icons hidden in system settings"
+            "title": "Row left margin",
+            "note": "Changes the space to the left edge of the screen, on the lock screen too. Negative values move towards the edge, positive values towards the middle. Round corners can cover content too close to the edge"
+          },
+          {
+            "title": "Row right margin",
+            "note": "Changes the space to the right edge of the screen, on the lock screen too. At least 12dp remain for the dot that shows camera and microphone use"
           },
           {
             "title": "Maximum notification icons"
@@ -33,9 +38,6 @@
           {
             "title": "Notification icon style",
             "note": "One colour uses the status bar icons that apps bring along. Flyme’s icons have to be downloaded first."
-          },
-          {
-            "title": "Show the alarm icon only before it rings"
           },
           {
             "title": "Match icon color to the background"
@@ -97,7 +99,15 @@
         "id": "ICON_VISIBILITY",
         "title": "Visible icons",
         "scopes": [],
-        "settings": []
+        "settings": [
+          {
+            "title": "Show icons hidden in system settings",
+            "note": "HyperOS hides the alarm icon by default, and those of linked phones, tablets, computers, TVs, cars, speakers, glasses and cameras"
+          },
+          {
+            "title": "Show the alarm icon only before it rings"
+          }
+        ]
       },
       {
         "id": "ICON_ARRANGEMENT",
@@ -149,14 +159,14 @@
         "settings": [
           {
             "title": "Center large notification clock",
-            "note": "In portrait, center the date above the time in the notification shade"
+            "note": "In portrait only, center the date above the time in the notification shade"
           },
           {
             "title": "Notification shade clock size",
-            "note": "The clock shrinks to fit when space is limited"
+            "note": "Portrait only. The clock shrinks to fit when space is limited"
           },
           {
-            "title": "Shade date format"
+            "title": "Date below the centered clock"
           },
           {
             "title": "Custom status bar clock"
@@ -201,7 +211,7 @@
             "title": "Large notification shade clock"
           },
           {
-            "title": "Date format"
+            "title": "Notification shade date"
           },
           {
             "title": "Landscape time"
@@ -276,9 +286,6 @@
           },
           {
             "title": "Hide mobile signal while on Wi-Fi"
-          },
-          {
-            "title": "Hide the no-SIM icon"
           },
           {
             "title": "Show real signal strength",
@@ -543,20 +550,17 @@
             "title": "Show on two lines"
           },
           {
-            "title": "Show to the left of the battery"
+            "title": "Position"
           },
           {
-            "title": "Icons between it and the battery",
-            "note": "0 is right next to the battery. Higher numbers move it further left"
+            "title": "Left of which icon",
+            "note": "While that icon is not shown, the info stays where the icon would be"
           },
           {
             "title": "Reverse order"
           },
           {
             "title": "Always show current as positive"
-          },
-          {
-            "title": "Current value conversion"
           },
           {
             "title": "Show temperature decimals"
@@ -575,6 +579,10 @@
           },
           {
             "title": "Font size"
+          },
+          {
+            "title": "Current value conversion",
+            "note": "Used for the current and power in the hardware info, in custom texts and on the “My device” page. If the power looks far too high or too low, choose the unit here"
           }
         ]
       }
@@ -612,10 +620,6 @@
             "note": "No longer limited to the system’s list, but the app itself must support focus notifications"
           },
           {
-            "title": "Allow floating windows from the island for all media apps",
-            "note": "Swipe down on a music or video capsule to open it"
-          },
-          {
             "title": "Hide status toasts",
             "note": "No more bar at the top when charging, silent mode or other system states change"
           },
@@ -632,6 +636,10 @@
             "note": "Also works for apps that don’t support floating windows. Some of them may not look right"
           },
           {
+            "title": "Allow floating windows from the island for all media apps",
+            "note": "Swipe down on a music or video capsule to open it"
+          },
+          {
             "title": "Hide “Screen sharing” from HyperIsland",
             "note": "The notification stays, so you can still stop sharing"
           }
@@ -642,7 +650,7 @@
   {
     "id": "home-gestures",
     "title": "Home screen and gestures",
-    "summary": "Gesture bar, back gesture, recents, App Vault, floating windows",
+    "summary": "Gesture bar, back gesture, recents, App Vault, floating windows, icons",
     "pages": [
       {
         "id": "GESTURE_BAR",
@@ -682,7 +690,7 @@
             "note": "Swipe gestures keep working"
           },
           {
-            "title": "Hide the floating window gesture bar",
+            "title": "Hide the bar below floating windows",
             "note": "Leaves more room for the window’s content"
           },
           {
@@ -801,12 +809,12 @@
             "note": "The chosen apps no longer appear in Recents"
           },
           {
-            "title": "Hide the clear-all button in Recents",
-            "note": "After installing or updating the module, soft reboot once for this to work"
-          },
-          {
             "title": "Allow changes to the new launcher (experimental)",
             "note": "Needed to hide the clear-all button. Turns itself off if the launcher crashes twice within 30 seconds"
+          },
+          {
+            "title": "Hide the clear-all button in Recents",
+            "note": "After installing or updating the module, soft reboot once for this to work"
           },
           {
             "title": "Allow more widgets in App Vault",
@@ -830,6 +838,21 @@
           {
             "title": "Keep docked floating windows running",
             "note": "They no longer pause at the edge of the screen. Uses more battery"
+          }
+        ]
+      },
+      {
+        "id": "HOME_ICONS",
+        "title": "Home screen icons",
+        "scopes": ["System launcher and navigation"],
+        "settings": [
+          {
+            "title": "Share an app’s package from its icon",
+            "note": "Long-press an icon and pick “Share package” in the menu. Apps that came with the system only have it once they were updated"
+          },
+          {
+            "title": "Rename app icons",
+            "note": "Pick an app and type another name for it. The new name shows on the home screen, in the app drawer and in Recents after the launcher restarts. If an app has several icons, all of them get this name"
           }
         ]
       }
@@ -934,10 +957,6 @@
           },
           {
             "title": "Maximum barrage text length"
-          },
-          {
-            "title": "Turn on the flashlight when its panel opens",
-            "note": "Opening the brightness panel from the lock screen turns the light on without a second tap"
           }
         ]
       },
@@ -996,7 +1015,7 @@
             "title": "Haptic feedback"
           },
           {
-            "title": "Bar width"
+            "title": "Gesture bar width"
           },
           {
             "title": "Hold duration"
@@ -1019,6 +1038,10 @@
           },
           {
             "title": "How it opens"
+          },
+          {
+            "title": "Flyme notification cards",
+            "note": "Notifications and the clear button look like those of Flyme. On the lock screen only corners and spacing change"
           },
           {
             "title": "Flyme control center",
@@ -1067,10 +1090,13 @@
           },
           {
             "title": "Pull down for reachability",
-            "note": "Swipe down at the bar to lower the screen at full size. Replaces corner scaling while enabled."
+            "note": "Swipe down on the gesture bar to lower the screen at full size. Replaces corner scaling while enabled."
           },
           {
             "title": "Drop distance"
+          },
+          {
+            "title": "Reachability duration"
           },
           {
             "title": "Restore after tapping content"
@@ -1087,7 +1113,7 @@
           },
           {
             "title": "Use windows like in Flyme",
-            "note": "For every small window, whoever opened it. Drag the bar below to resize. Flick it up for a mini window, down for full screen, or to a side to put it away; tap the handle at the edge to bring it back. Only the latest one is kept there. When off, windows work as in HyperOS."
+            "note": "For every small window, whoever opened it. Drag the window bar below to resize. Flick it up for a mini window, down for full screen, or to a side to put it away; tap the handle at the edge to bring it back. Only the latest one is kept there. When off, windows work as in HyperOS."
           },
           {
             "title": "Dismiss a light window by tapping outside",
@@ -1121,9 +1147,6 @@
           },
           {
             "title": "Shortcut icon rounding"
-          },
-          {
-            "title": "Reachability duration"
           },
           {
             "title": "Animation speed"
@@ -1190,7 +1213,11 @@
           },
           {
             "title": "Allow full AirPods features",
-            "note": "Includes noise control, ear detection and battery levels. Also lets headsets read out notifications from every app"
+            "note": "Includes noise control, ear detection and battery levels"
+          },
+          {
+            "title": "Read out notifications from every app",
+            "note": "Also while the screen is on. Turn on reading out notifications in the settings of the headset first"
           },
           {
             "title": "Show the Auracast audio broadcast switches",
@@ -1272,7 +1299,7 @@
       {
         "id": "INSTALL",
         "title": "Install restrictions",
-        "scopes": ["System framework"],
+        "scopes": ["System framework", "Security"],
         "settings": [
           {
             "title": "Allow modified packages",
@@ -1304,11 +1331,11 @@
           },
           {
             "title": "Allow ADB installs without confirmation",
-            "note": "The phone no longer asks when you run adb install"
+            "note": "The system no longer checks what adb install brings, so nothing is asked on the phone"
           },
           {
-            "title": "Allow any app to open web links",
-            "note": "Links are no longer tied to the official app, so you can choose a browser or another app"
+            "title": "Allow USB installs without confirmation",
+            "note": "When the Security app asks, the install is allowed for you. “Install via USB” in the developer options can be turned on without a Xiaomi Account"
           }
         ]
       },
@@ -1338,7 +1365,8 @@
             "note": "No online checks and no ads. To stop only the scan, use “Block the cloud scan before installs”"
           },
           {
-            "title": "Treat every install as a system app"
+            "title": "Treat every install as a system app",
+            "note": "The installer lets packages through like preinstalled apps: it does not ask Xiaomi about them, shows no virus or risk warnings, and waits less before installing"
           },
           {
             "title": "Custom installation source",
@@ -1395,7 +1423,7 @@
           },
           {
             "title": "Hide sidebar and game toolbox ads",
-            "note": "Includes recommended apps and Game Center promos. Also lifts the video toolbox temperature limit",
+            "note": "Includes recommended apps and Game Center promos",
             "group": "Security"
           },
           {
@@ -1493,8 +1521,12 @@
       {
         "id": "BROWSER",
         "title": "Browser and downloads",
-        "scopes": ["Xiaomi Browser", "Downloads"],
+        "scopes": ["System framework", "Xiaomi Browser", "Downloads"],
         "settings": [
+          {
+            "title": "Allow any app to open web links",
+            "note": "Links are no longer tied to the official app, so you can choose a browser or another app"
+          },
           {
             "title": "Block browser update checks",
             "note": "No more checks for new versions or upgrade prompts"
@@ -1513,7 +1545,11 @@
           },
           {
             "title": "Allow web addresses the browser blocks",
-            "note": "The browser no longer warns about phishing sites, so be careful. Also fixes the back button sometimes not responding"
+            "note": "The browser no longer warns about phishing sites, so be careful"
+          },
+          {
+            "title": "Fix the back button in the browser",
+            "note": "For when the first press sometimes does nothing"
           },
           {
             "title": "Show the browser debug menu",
@@ -1630,8 +1666,8 @@
             "note": "No 5 to 10 second wait when you allow accessibility, USB debugging and similar"
           },
           {
-            "title": "Allow USB installs without confirmation",
-            "note": "No Xiaomi Account needed either. Also keeps the system from turning off accessibility services you enabled"
+            "title": "Keep accessibility services on",
+            "note": "The system no longer turns off the services you enabled"
           },
           {
             "title": "Hide app launch confirmations",
@@ -1660,6 +1696,10 @@
           {
             "title": "Show more details in app info",
             "note": "Includes the APK path, UID and SDK versions. Tap the icon to open the app"
+          },
+          {
+            "title": "Remove the video toolbox temperature limit",
+            "note": "Its features keep working while the phone is warm. The phone can get hotter"
           },
           {
             "title": "Allow network and battery limits for system apps",
@@ -1701,6 +1741,10 @@
           {
             "title": "Allow passkeys for all apps",
             "note": "No longer verifies the app or website, so only use it with apps you trust"
+          },
+          {
+            "title": "Turn on the flashlight when its panel opens",
+            "note": "Opening the brightness panel from the lock screen turns the light on without a second tap"
           },
           {
             "title": "Hide the status bar in screenshots",
@@ -1791,6 +1835,9 @@
           {
             "title": "Block tracking of apps waking each other",
             "note": "Reduces background tracking by the system"
+          },
+          {
+            "title": "Hide low battery dialogs"
           },
           {
             "title": "Show screen usage in battery details",
@@ -1939,22 +1986,15 @@
       {
         "id": "SHARE_SEARCH",
         "title": "Share sheet and global search",
-        "scopes": [
-          "System launcher and navigation",
-          "Share sheet and global search"
-        ],
+        "scopes": ["Share sheet and global search"],
         "settings": [
           {
-            "title": "Share an app’s package from its icon",
-            "note": "Long-press an icon and pick “Share package” in the menu. Apps that came with the system only have it once they were updated"
+            "title": "Use the native Android share sheet",
+            "note": "No promotions"
           },
           {
             "title": "Block pinned “Ask XiaoAi” and “Rear display”",
             "note": "They stay in the list but are no longer fixed at the front"
-          },
-          {
-            "title": "Use the native Android share sheet",
-            "note": "No promotions"
           },
           {
             "title": "Hide Mi Share",
@@ -2030,31 +2070,31 @@
             "title": "Logo text"
           },
           {
-            "title": "Size"
-          },
-          {
             "title": "Weight"
           },
           {
             "title": "Text effect"
           },
           {
-            "title": "Layout"
-          },
-          {
             "title": "In two lines"
           },
           {
-            "title": "Text below the logo"
+            "title": "Size"
+          },
+          {
+            "title": "Layout"
           },
           {
             "title": "Hide the text below the logo"
           },
           {
-            "title": "Text of the update button"
+            "title": "Text below the logo"
           },
           {
             "title": "Hide the update button"
+          },
+          {
+            "title": "Text of the update button"
           },
           {
             "title": "Kind of background"

@@ -18,7 +18,12 @@
             "note": "Positive Werte verschieben nach unten, negative nach oben. Die Statusleiste auf dem Sperrbildschirm bewegt sich mit, das Kontrollzentrum bleibt gleich"
           },
           {
-            "title": "Vom System ausgeblendete Symbole anzeigen"
+            "title": "Linker Rand der Leiste",
+            "note": "Ändert den Abstand zum linken Bildschirmrand, auch auf dem Sperrbildschirm. Negative Werte verschieben zum Rand, positive zur Mitte. Zu nah am Rand können die runden Ecken einen Teil verdecken"
+          },
+          {
+            "title": "Rechter Rand der Leiste",
+            "note": "Ändert den Abstand zum rechten Bildschirmrand, auch auf dem Sperrbildschirm. Mindestens 12 dp bleiben frei für den Punkt, der Kamera und Mikrofon anzeigt"
           },
           {
             "title": "Max. Benachrichtigungssymbole"
@@ -33,9 +38,6 @@
           {
             "title": "Stil der Benachrichtigungssymbole",
             "note": "„Einfarbig“ nutzt die Statusleistensymbole der Apps. Die Symbole von Flyme müssen zuerst geladen werden."
-          },
-          {
-            "title": "Weckersymbol nur vor dem Klingeln anzeigen"
           },
           {
             "title": "Symbolfarbe folgt dem Hintergrund"
@@ -97,7 +99,15 @@
         "id": "ICON_VISIBILITY",
         "title": "Sichtbare Symbole",
         "scopes": [],
-        "settings": []
+        "settings": [
+          {
+            "title": "Vom System ausgeblendete Symbole anzeigen",
+            "note": "HyperOS blendet standardmäßig den Wecker sowie verbundene Smartphones, Tablets, Computer, TVs, Autos, Lautsprecher, Brillen und Kameras aus"
+          },
+          {
+            "title": "Weckersymbol nur vor dem Klingeln anzeigen"
+          }
+        ]
       },
       {
         "id": "ICON_ARRANGEMENT",
@@ -149,14 +159,14 @@
         "settings": [
           {
             "title": "Große Uhr in der Benachrichtigungsleiste zentrieren",
-            "note": "Im Hochformat stehen Datum und Uhrzeit mittig untereinander, das Datum oben"
+            "note": "Nur im Hochformat: Datum und Uhrzeit stehen mittig untereinander, das Datum oben"
           },
           {
             "title": "Uhrgröße in der Benachrichtigungsleiste",
-            "note": "Bei Platzmangel wird die Uhr automatisch verkleinert"
+            "note": "Nur im Hochformat. Bei Platzmangel wird die Uhr automatisch verkleinert"
           },
           {
-            "title": "Datumsformat im Benachrichtigungsbereich"
+            "title": "Datum bei zentrierter Uhr"
           },
           {
             "title": "Statusleistenuhr anpassen"
@@ -201,7 +211,7 @@
             "title": "Große Uhr der Benachrichtigungsleiste"
           },
           {
-            "title": "Datumsformat"
+            "title": "Datum in der Benachrichtigungsleiste"
           },
           {
             "title": "Uhrzeit im Querformat"
@@ -276,9 +286,6 @@
           },
           {
             "title": "Mobilfunksignal bei Wi-Fi ausblenden"
-          },
-          {
-            "title": "„Keine SIM“-Symbol ausblenden"
           },
           {
             "title": "Echte Signalstärke anzeigen",
@@ -543,20 +550,17 @@
             "title": "Zweizeilig anzeigen"
           },
           {
-            "title": "Links vom Akku anzeigen"
+            "title": "Position"
           },
           {
-            "title": "Symbole zwischen Anzeige und Akku",
-            "note": "0 ist direkt neben dem Akku. Höhere Werte rücken die Anzeige weiter nach links"
+            "title": "Links von welchem Symbol",
+            "note": "Wird das Symbol nicht angezeigt, bleibt die Anzeige an dessen Stelle"
           },
           {
             "title": "Umgekehrte Reihenfolge"
           },
           {
             "title": "Stromstärke immer positiv anzeigen"
-          },
-          {
-            "title": "Umrechnung der Stromstärke"
           },
           {
             "title": "Temperatur mit Nachkommastellen"
@@ -575,6 +579,10 @@
           },
           {
             "title": "Schriftgröße"
+          },
+          {
+            "title": "Umrechnung der Stromstärke",
+            "note": "Gilt für Stromstärke und Leistung in den Hardwareinfos, in eigenen Texten und auf der Seite „Mein Gerät“. Ist die Leistung offensichtlich falsch, hier die Einheit wählen"
           }
         ]
       }
@@ -612,10 +620,6 @@
             "note": "Nicht mehr auf die Liste des Systems beschränkt, die App selbst muss aber Fokus-Benachrichtigungen unterstützen"
           },
           {
-            "title": "Schwebende Fenster aus HyperIsland für Medien-Apps erlauben",
-            "note": "Zum Öffnen auf einer Musik- oder Videokapsel in HyperIsland nach unten wischen"
-          },
-          {
             "title": "Status-Toasts ausblenden",
             "note": "Keine Leiste mehr am oberen Rand, wenn sich Laden, Lautlos-Modus oder andere Systemzustände ändern"
           },
@@ -632,6 +636,10 @@
             "note": "Funktioniert auch bei Apps, die schwebende Fenster nicht unterstützen. Einige davon werden eventuell nicht richtig dargestellt"
           },
           {
+            "title": "Schwebende Fenster aus HyperIsland für Medien-Apps erlauben",
+            "note": "Zum Öffnen auf einer Musik- oder Videokapsel in HyperIsland nach unten wischen"
+          },
+          {
             "title": "„Bildschirmfreigabe“ in HyperIsland ausblenden",
             "note": "Die Benachrichtigung bleibt, sodass sich die Freigabe jederzeit beenden lässt"
           }
@@ -642,7 +650,7 @@
   {
     "id": "home-gestures",
     "title": "Startbildschirm und Gesten",
-    "summary": "Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster",
+    "summary": "Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster, Symbole",
     "pages": [
       {
         "id": "GESTURE_BAR",
@@ -682,7 +690,7 @@
             "note": "Wischgesten funktionieren weiterhin"
           },
           {
-            "title": "Gestenleiste schwebender Fenster ausblenden",
+            "title": "Fensterleiste schwebender Fenster ausblenden",
             "note": "Schafft mehr Platz für den Fensterinhalt"
           },
           {
@@ -801,12 +809,12 @@
             "note": "Die ausgewählten Apps erscheinen nicht mehr in „Letzte Apps“"
           },
           {
-            "title": "„Alle schließen“ in „Letzte Apps“ ausblenden",
-            "note": "Wirkt nach dem Installieren oder Aktualisieren des Moduls erst nach einem Soft-Reboot"
-          },
-          {
             "title": "Änderungen am neuen Launcher erlauben (experimentell)",
             "note": "Nötig, um „Alle schließen“ auszublenden. Schaltet sich aus, wenn der Launcher innerhalb von 30 Sekunden zweimal abstürzt"
+          },
+          {
+            "title": "„Alle schließen“ in „Letzte Apps“ ausblenden",
+            "note": "Wirkt nach dem Installieren oder Aktualisieren des Moduls erst nach einem Soft-Reboot"
           },
           {
             "title": "Mehr Widgets in App Vault erlauben",
@@ -830,6 +838,21 @@
           {
             "title": "Angedockte schwebende Fenster weiterlaufen lassen",
             "note": "Sie pausieren am Bildschirmrand nicht mehr. Verbraucht mehr Akku"
+          }
+        ]
+      },
+      {
+        "id": "HOME_ICONS",
+        "title": "Symbole auf dem Startbildschirm",
+        "scopes": ["System-Launcher und Navigation"],
+        "settings": [
+          {
+            "title": "App-Paket über das Symbol teilen",
+            "note": "Symbol gedrückt halten und im Menü „Paket teilen“ wählen. Mitgelieferte System-Apps haben den Eintrag erst nach einem Update"
+          },
+          {
+            "title": "App-Symbole umbenennen",
+            "note": "App auswählen und einen anderen Namen eingeben. Nach einem Neustart des Launchers steht er auf dem Startbildschirm, in der App-Übersicht und in „Letzte Apps“. Hat eine App mehrere Symbole, bekommen alle diesen Namen"
           }
         ]
       }
@@ -934,10 +957,6 @@
           },
           {
             "title": "Maximale Lauftextlänge"
-          },
-          {
-            "title": "Taschenlampe beim Öffnen des Bedienfelds einschalten",
-            "note": "Beim Öffnen des Helligkeitsfelds auf dem Sperrbildschirm geht das Licht an, ohne zweites Tippen"
           }
         ]
       },
@@ -996,7 +1015,7 @@
             "title": "Haptisches Feedback"
           },
           {
-            "title": "Leistenbreite"
+            "title": "Breite der Gestenleiste"
           },
           {
             "title": "Haltedauer"
@@ -1019,6 +1038,10 @@
           },
           {
             "title": "Art des Öffnens"
+          },
+          {
+            "title": "Benachrichtigungskarten von Flyme",
+            "note": "Benachrichtigungen und die Schaltfläche zum Löschen sehen aus wie bei Flyme. Auf dem Sperrbildschirm ändern sich nur Ecken und Abstände"
           },
           {
             "title": "Flyme-Kontrollzentrum",
@@ -1067,10 +1090,13 @@
           },
           {
             "title": "Einhandansicht",
-            "note": "An der Leiste nach unten wischen, um den Bildschirm ohne Verkleinerung abzusenken."
+            "note": "Auf der Gestenleiste nach unten wischen, um den Bildschirm ohne Verkleinerung abzusenken."
           },
           {
             "title": "Absenkung"
+          },
+          {
+            "title": "Dauer der Einhandanimation"
           },
           {
             "title": "Nach Antippen zurücksetzen"
@@ -1087,14 +1113,14 @@
           },
           {
             "title": "Fenster wie in Flyme bedienen",
-            "note": "Gilt für jedes kleine Fenster, egal woher es kommt. Leiste unten ziehen ändert die Größe. Schnell nach oben: Mini, nach unten: Vollbild, zur Seite: an den Rand. Ein Tipp auf den Griff dort holt es zurück, nur das letzte bleibt am Rand. Aus: wie in HyperOS."
+            "note": "Gilt für jedes kleine Fenster, egal woher es kommt. Fensterleiste unten ziehen ändert die Größe. Schnell nach oben: Mini, nach unten: Vollbild, zur Seite: an den Rand. Ein Tipp auf den Griff dort holt es zurück, nur das letzte bleibt am Rand. Aus: wie in HyperOS."
           },
           {
             "title": "Außerhalb tippen zum Schließen",
             "note": "Ein verkleinertes Fenster bleibt offen."
           },
           {
-            "title": "Fensterleiste für Werkzeuge halten",
+            "title": "Fensterleiste für Werkzeuge gedrückt halten",
             "note": "Stumm, Standardgröße, an den Rand, Mini oder Vollbild."
           },
           {
@@ -1121,9 +1147,6 @@
           },
           {
             "title": "Rundung der Symbole"
-          },
-          {
-            "title": "Dauer der Einhandanimation"
           },
           {
             "title": "Animationstempo"
@@ -1190,7 +1213,11 @@
           },
           {
             "title": "Alle AirPods-Funktionen erlauben",
-            "note": "Umfasst Geräuschkontrolle, Ohrerkennung und Akkustände. Lässt Headsets außerdem Benachrichtigungen aller Apps vorlesen"
+            "note": "Umfasst Geräuschkontrolle, Ohrerkennung und Akkustände"
+          },
+          {
+            "title": "Benachrichtigungen aller Apps vorlesen",
+            "note": "Auch bei eingeschaltetem Display. Zuerst das Vorlesen in den Einstellungen des Headsets einschalten"
           },
           {
             "title": "Schalter für Auracast-Audioübertragung anzeigen",
@@ -1272,7 +1299,7 @@
       {
         "id": "INSTALL",
         "title": "Installationsbeschränkungen",
-        "scopes": ["System-Framework"],
+        "scopes": ["System-Framework", "Sicherheits-App"],
         "settings": [
           {
             "title": "Veränderte Pakete erlauben",
@@ -1304,11 +1331,11 @@
           },
           {
             "title": "ADB-Installationen ohne Bestätigung erlauben",
-            "note": "Das Gerät fragt bei adb install nicht mehr nach"
+            "note": "Das System prüft bei adb install nicht mehr, daher fragt auch das Gerät nicht nach"
           },
           {
-            "title": "Allen Apps das Öffnen von Weblinks erlauben",
-            "note": "Links sind nicht mehr an die offizielle App gebunden, Browser oder andere Apps sind frei wählbar"
+            "title": "USB-Installationen ohne Bestätigung erlauben",
+            "note": "Fragt die Sicherheits-App nach, wird die Installation automatisch erlaubt. „Über USB installieren“ in den Entwickleroptionen lässt sich auch ohne Xiaomi-Konto einschalten"
           }
         ]
       },
@@ -1338,7 +1365,8 @@
             "note": "Keine Online-Prüfungen und keine Werbung. Nur den Scan verhindert „Cloud-Scan vor der Installation blockieren“"
           },
           {
-            "title": "Alles als System-App installieren"
+            "title": "Alles als System-App installieren",
+            "note": "Der Installer lässt Pakete wie vorinstallierte Apps durch: keine Abfrage bei Xiaomi, keine Viren- und Risikowarnungen und weniger Wartezeit vor der Installation"
           },
           {
             "title": "Eigene Installationsquelle",
@@ -1395,7 +1423,7 @@
           },
           {
             "title": "Werbung in Seitenleiste und Spiele-Toolbox ausblenden",
-            "note": "Umfasst App-Empfehlungen und Werbung des Spielecenters. Hebt auch das Temperaturlimit der Video-Toolbox auf",
+            "note": "Umfasst App-Empfehlungen und Werbung des Spielecenters",
             "group": "Sicherheits-App"
           },
           {
@@ -1493,8 +1521,12 @@
       {
         "id": "BROWSER",
         "title": "Browser und Downloads",
-        "scopes": ["Xiaomi Browser", "Downloads"],
+        "scopes": ["System-Framework", "Xiaomi Browser", "Downloads"],
         "settings": [
+          {
+            "title": "Allen Apps das Öffnen von Weblinks erlauben",
+            "note": "Links sind nicht mehr an die offizielle App gebunden, Browser oder andere Apps sind frei wählbar"
+          },
           {
             "title": "Update-Suche des Browsers blockieren",
             "note": "Keine Suche nach neuen Versionen und keine Upgrade-Hinweise mehr"
@@ -1513,7 +1545,11 @@
           },
           {
             "title": "Vom Browser blockierte Webadressen erlauben",
-            "note": "Der Browser warnt nicht mehr vor Phishing-Seiten, daher ist Vorsicht geboten. Behebt auch, dass die Zurück-Taste manchmal nicht reagiert"
+            "note": "Der Browser warnt nicht mehr vor Phishing-Seiten, daher ist Vorsicht geboten"
+          },
+          {
+            "title": "Zurück-Taste im Browser reparieren",
+            "note": "Behebt, dass der erste Druck manchmal nichts bewirkt"
           },
           {
             "title": "Debug-Menü des Browsers anzeigen",
@@ -1630,8 +1666,8 @@
             "note": "Keine Wartezeit von 5 bis 10 Sekunden beim Erlauben von Bedienungshilfen, USB-Debugging und Ähnlichem"
           },
           {
-            "title": "USB-Installationen ohne Bestätigung erlauben",
-            "note": "Auch kein Xiaomi-Konto nötig. Verhindert außerdem, dass das System eingeschaltete Bedienungshilfen wieder ausschaltet"
+            "title": "Bedienungshilfen eingeschaltet lassen",
+            "note": "Das System schaltet die von dir aktivierten Dienste nicht mehr aus"
           },
           {
             "title": "Rückfragen beim Öffnen anderer Apps ausblenden",
@@ -1660,6 +1696,10 @@
           {
             "title": "Mehr Details in den App-Infos anzeigen",
             "note": "Umfasst APK-Pfad, UID und SDK-Versionen. Tippen auf das Symbol öffnet die App"
+          },
+          {
+            "title": "Temperaturlimit der Video-Toolbox aufheben",
+            "note": "Ihre Funktionen bleiben auch bei warmem Gerät verfügbar. Das Gerät kann heißer werden"
           },
           {
             "title": "Netzwerk- und Akkulimits für System-Apps erlauben",
@@ -1701,6 +1741,10 @@
           {
             "title": "Passkeys für alle Apps erlauben",
             "note": "Prüft die Identität von App oder Website nicht mehr, daher nur mit vertrauenswürdigen Apps verwenden"
+          },
+          {
+            "title": "Taschenlampe beim Öffnen des Bedienfelds einschalten",
+            "note": "Beim Öffnen des Helligkeitsfelds auf dem Sperrbildschirm geht das Licht an, ohne zweites Tippen"
           },
           {
             "title": "Statusleiste in Screenshots ausblenden",
@@ -1791,6 +1835,9 @@
           {
             "title": "Erfassung gegenseitiger App-Weckrufe blockieren",
             "note": "Das System erfasst im Hintergrund weniger"
+          },
+          {
+            "title": "Hinweise auf niedrigen Akkustand ausblenden"
           },
           {
             "title": "Bildschirmverbrauch in den Akkudetails anzeigen",
@@ -1942,22 +1989,15 @@
       {
         "id": "SHARE_SEARCH",
         "title": "Teilen-Menü und globale Suche",
-        "scopes": [
-          "System-Launcher und Navigation",
-          "Teilen-Menü und globale Suche"
-        ],
+        "scopes": ["Teilen-Menü und globale Suche"],
         "settings": [
           {
-            "title": "App-Paket über das Symbol teilen",
-            "note": "Symbol gedrückt halten und im Menü „Paket teilen“ wählen. Mitgelieferte System-Apps haben den Eintrag erst nach einem Update"
+            "title": "Natives Android-Teilen-Menü verwenden",
+            "note": "Keine Werbung"
           },
           {
             "title": "Anheften von „XiaoAi fragen“ und „Rückdisplay“ blockieren",
             "note": "Beide bleiben in der Liste, stehen aber nicht mehr fest an erster Stelle"
-          },
-          {
-            "title": "Natives Android-Teilen-Menü verwenden",
-            "note": "Keine Werbung"
           },
           {
             "title": "Mi Share ausblenden",
@@ -2033,31 +2073,31 @@
             "title": "Logotext"
           },
           {
-            "title": "Größe"
-          },
-          {
             "title": "Schriftstärke"
           },
           {
             "title": "Texteffekt"
           },
           {
-            "title": "Anordnung"
-          },
-          {
             "title": "In zwei Zeilen"
           },
           {
-            "title": "Text unter dem Logo"
+            "title": "Größe"
+          },
+          {
+            "title": "Anordnung"
           },
           {
             "title": "Text unter dem Logo ausblenden"
           },
           {
-            "title": "Text der Update-Schaltfläche"
+            "title": "Text unter dem Logo"
           },
           {
             "title": "Update-Schaltfläche ausblenden"
+          },
+          {
+            "title": "Text der Update-Schaltfläche"
           },
           {
             "title": "Art des Hintergrunds"

@@ -1,7 +1,7 @@
 {
-  "ref": "v1.6.4-canary",
-  "settings": 469,
-  "pages": 51,
+  "ref": "v1.6.5-canary",
+  "settings": 477,
+  "pages": 52,
   "separator": ", ",
   "categories": [
     {
@@ -17,7 +17,7 @@
     {
       "id": "home-gestures",
       "title": "Écran d’accueil et gestes",
-      "summary": "Barre de gestes, geste Retour, applis récentes, App Vault, fenêtres flottantes"
+      "summary": "Barre de gestes, geste Retour, applis récentes, App Vault, fenêtres flottantes, icônes"
     },
     {
       "id": "notif-control-center",
@@ -116,6 +116,7 @@
     "1.6.1": "Tous les Flyme, icônes des applis système, actions de la barre de gestes et de la touche IA, corrections des plantages d’Alive et des thèmes réinitialisés",
     "1.6.2": "Fonds d’écran Alive à créer soi-même, sonneries Flyme, prise en charge des nouvelles applis système et correction du plantage de l’interface système avec 5 tuiles par ligne",
     "1.6.3": "Centre de contrôle et sons de notification de Flyme, disposition personnalisée du centre de contrôle et correction du signal mobile affiché sur l’icône Wi-Fi",
-    "1.6.4": "Code PIN de l’écran de verrouillage en glissant, fenêtres comme sur Flyme, fréquence de rafraîchissement par appli, partage des paquets d’applis et correction des coins des icônes système Flyme"
+    "1.6.4": "Code PIN de l’écran de verrouillage en glissant, fenêtres comme sur Flyme, fréquence de rafraîchissement par appli, partage des paquets d’applis et correction des coins des icônes système Flyme",
+    "1.6.5": "Renommage des icônes d’applis, marges aux deux bouts de la barre d’état, cartes de notification Flyme, retour possible après une grande modification, et correction du masquage des alertes de batterie faible et de l’installateur natif, restés sans effet"
   }
 }

@@ -131,7 +131,7 @@ const triggers = new Map(
   catalog.includes("KeyTrigger.")
     ? [
         ...show(`${KOTLIN}/hook/core/KeyAction.kt`).matchAll(
-          /^ {4}([A-Z_]+)\("nav_key_\w+", R\.string\.(\w+)\)/gm
+          /^ {4}([A-Z_]+)\("(?:nav|sb)_\w+", R\.string\.(\w+)[,)]/gm
         ),
       ].map(([, id, res]) => [id, res])
     : []
@@ -160,9 +160,28 @@ blocks.forEach((block, i) => {
   if (kind !== "statusBar" && scope && !page.scopes.includes(scope))
     page.scopes.push(scope)
   const group = rest.match(/R\.string\.(\w+)/)?.[1]
-  for (const [, title] of body.matchAll(
-    /\b(?:switch|entry|choice|text|weight)\(\s*R\.string\.(\w+)/g
+  const note = (title: string) =>
+    [`${title}_summary`, `${title}_hint`].find(
+      (one) => usual.has(one) && !usual.get(one)!.includes("%")
+    )
+  for (const [, title, trigger] of body.matchAll(
+    /\b(?:switch|entry|choice|text|weight)\(\s*R\.string\.(\w+)|\bKeyTrigger\.([A-Z_]+)/g
   )) {
+    if (trigger) {
+      const name = triggers.get(trigger)
+      if (!name) throw Error(`no name for ${trigger}`)
+      const isOwnGroup = /^(BAR|AI)_/.test(trigger)
+      page.rows.push({
+        title: name,
+        note: isOwnGroup ? TRIGGER_NOTES[trigger] : note(name),
+        group: trigger.startsWith("BAR_")
+          ? "key_section"
+          : isOwnGroup
+            ? undefined
+            : group,
+      })
+      continue
+    }
     const words = usual.get(title)
     if (!words || words.includes("%")) continue
     if (
@@ -171,19 +190,7 @@ blocks.forEach((block, i) => {
       )
     )
       continue
-    const note = [`${title}_summary`, `${title}_hint`].find(
-      (one) => usual.has(one) && !usual.get(one)!.includes("%")
-    )
-    page.rows.push({ title, note, group })
-  }
-  for (const [, trigger] of body.matchAll(/\bKeyTrigger\.([A-Z_]+)/g)) {
-    const title = triggers.get(trigger)
-    if (!title) throw Error(`no name for ${trigger}`)
-    page.rows.push({
-      title,
-      note: TRIGGER_NOTES[trigger],
-      group: trigger.startsWith("AI_") ? undefined : "key_section",
-    })
+    page.rows.push({ title, note: note(title), group })
   }
 })
 
