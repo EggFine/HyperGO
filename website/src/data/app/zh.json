@@ -1,7 +1,7 @@
 {
-  "ref": "v1.6.4-canary",
-  "settings": 469,
-  "pages": 51,
+  "ref": "v1.6.5-canary",
+  "settings": 479,
+  "pages": 52,
   "separator": "、",
   "categories": [
     {
@@ -17,7 +17,7 @@
     {
       "id": "home-gestures",
       "title": "桌面与手势",
-      "summary": "提示线、返回手势、最近任务、负一屏、小窗"
+      "summary": "提示线、返回手势、最近任务、负一屏、小窗、桌面图标"
     },
     {
       "id": "notif-control-center",
@@ -26,7 +26,7 @@
     },
     {
       "id": "flyme",
-      "title": "Flyme 专项复刻专题",
+      "title": "Flyme 专题",
       "summary": "mBack、侧边索引与小窗"
     },
     {
@@ -91,7 +91,7 @@
     "myDevice": "「我的设备」页",
     "smallScreen": "单手小屏",
     "appearance": "外观",
-    "flyme": "Flyme 专项复刻专题",
+    "flyme": "Flyme 专题",
     "alive": "Alive 壁纸",
     "support": "赞助支持",
     "wechat": "微信支付",
@@ -116,6 +116,7 @@
     "1.6.1": "新增历代 Flyme、系统应用图标、小白条和 AI 键动作，修复 Alive 壁纸崩溃和主题被重置",
     "1.6.2": "新增自制 Alive 壁纸和 Flyme 铃声，适配新版系统应用，修复每行 5 个磁贴时系统界面崩溃",
     "1.6.3": "新增 Flyme 控制中心和通知铃声，控制中心布局可自定义，修复移动信号与 Wi-Fi 图标重叠",
-    "1.6.4": "新增锁屏密码滑动输入、Flyme 小窗操作、按应用设刷新率和分享安装包，修复 Flyme 系统图标四角露边"
+    "1.6.4": "新增锁屏密码滑动输入、Flyme 小窗操作、按应用设刷新率和分享安装包，修复 Flyme 系统图标四角露边",
+    "1.6.5": "新增修改桌面图标名称、状态栏左右边距和 Flyme 通知卡片，大改之后能退回，修复隐藏低电量弹窗和原生安装器不起作用"
   }
 }

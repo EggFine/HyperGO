@@ -1,7 +1,7 @@
 {
-  "ref": "v1.6.4-canary",
-  "settings": 469,
-  "pages": 51,
+  "ref": "v1.6.5-canary",
+  "settings": 479,
+  "pages": 52,
   "separator": ", ",
   "categories": [
     {
@@ -17,7 +17,7 @@
     {
       "id": "home-gestures",
       "title": "Startbildschirm und Gesten",
-      "summary": "Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster"
+      "summary": "Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster, Symbole"
     },
     {
       "id": "notif-control-center",
@@ -116,6 +116,7 @@
     "1.6.1": "Alle Flyme, Symbole für System-Apps, Aktionen für Gestenleiste und KI-Taste sowie Korrekturen an abstürzenden Alive-Hintergründen und zurückgesetzten Designs",
     "1.6.2": "Eigene Alive-Hintergründe, Flyme-Klingeltöne, Unterstützung neuerer System-Apps und eine Korrektur für den Absturz der System-UI bei 5 Kacheln pro Zeile",
     "1.6.3": "Flyme-Kontrollzentrum und Benachrichtigungstöne, eigenes Layout für das Kontrollzentrum und eine Korrektur für Mobilfunksignale über dem Wi-Fi-Symbol",
-    "1.6.4": "PIN des Sperrbildschirms durch Wischen, Fenster wie in Flyme, Bildwiederholrate pro App, Teilen von App-Paketen und eine Korrektur für die Ecken der Flyme-Systemsymbole"
+    "1.6.4": "PIN des Sperrbildschirms durch Wischen, Fenster wie in Flyme, Bildwiederholrate pro App, Teilen von App-Paketen und eine Korrektur für die Ecken der Flyme-Systemsymbole",
+    "1.6.5": "App-Symbole umbenennen, Ränder links und rechts in der Statusleiste, Benachrichtigungskarten von Flyme, ein Weg zurück nach großen Änderungen und Korrekturen am Ausblenden der Hinweise auf niedrigen Akkustand und am nativen Installer, die wirkungslos waren"
   }
 }

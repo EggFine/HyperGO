@@ -94,7 +94,8 @@ export const en: Messages = {
     first: "First error",
     firstNote: "Noted in the run record, along with the reason",
     second: "Second error",
-    secondNote: "Only errors in a row count. One success starts over",
+    secondNote:
+      "Errors within 30 seconds all count. Over a longer time, only errors in a row do",
     third: "Third error",
     thirdNote:
       "The feature is turned off and the system behaves as it did before",
@@ -229,7 +230,7 @@ export const en: Messages = {
     ],
     crash: "System UI or an app keeps crashing",
     crashAnswer: [
-      "After three errors in a row, HyperGO turns a feature off and the system behaves as before. You can change that number in the settings, and the home page shows how many features were turned off.",
+      "After three errors within 30 seconds or in a row, HyperGO turns a feature off and the system behaves as before. You can change that number in the settings, and the home page shows how many features were turned off.",
       "If System UI, an app or the whole system crashes again and again, HyperGO stops running in it, even after a reboot, until you tap “Let it run again” in the run record.",
       "If things are still not right, turn off the last feature you enabled, or disable HyperGO in the LSPosed manager and reboot.",
     ],
@@ -245,7 +246,7 @@ export const en: Messages = {
     network: "Does HyperGO go online?",
     networkAnswer: [
       "HyperGO goes online only in these cases, and only to GitHub.",
-      "Updates: checked at most once a day. You decide whether to download and install. Opening the “About” page also looks up the number of stars. Turn off update checks in the settings to stop both.",
+      "Updates: checked automatically at most once a day, and whenever you tap “Check for a new version” on the “About” page. You decide whether to download and install. Opening the “About” page also looks up the number of stars. Turn off “Check for updates automatically” in the settings to stop the daily check and the star count.",
       "Announcements: checked at most every 6 hours, for known problems and other news about HyperGO. They have their own switch in the settings. Until you change it, turning off update checks stops them too.",
       "Files for the Flyme pages: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Ringtones for calls (11.9 MB), the notification sounds, the control center and the notification icons (2.4 MB together) and some Alive wallpapers need files too, which are only downloaded when you ask for them. Everything is in <a>HyperGO-Extras</a>, so you can also download it on another device and import the file.",
     ],
