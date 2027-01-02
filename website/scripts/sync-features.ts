@@ -174,7 +174,7 @@ blocks.forEach((block, i) => {
     const group =
       body
         .slice(index, found[at + 1]?.index)
-        .split("within(")[0]
+        .split(/\b(?:within|fun|for)\b/)[0]
         .match(/\bgroup = R\.string\.(\w+)\)/)?.[1] ?? usualGroup
     if (trigger) {
       const name = triggers.get(trigger)

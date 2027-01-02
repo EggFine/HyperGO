@@ -250,7 +250,7 @@ export const de: Messages = {
     network: "Geht HyperGO ins Internet?",
     networkAnswer: [
       "HyperGO geht nur in diesen Fällen online, und nur zu GitHub.",
-      "Updates: höchstens eine automatische Prüfung am Tag, und wenn du auf der Seite „Info“ auf „Nach neuer Version suchen“ tippst. Ob heruntergeladen und installiert wird, entscheidest du. Beim Öffnen der Seite „Info“ wird auch die Zahl der Sterne abgefragt. Schaltest du „Automatisch nach Updates suchen“ in den Einstellungen aus, entfallen die tägliche Prüfung und die Abfrage der Sterne.",
+      "Updates: höchstens eine automatische Prüfung am Tag, außerdem jedes Mal, wenn du auf der Seite „Info“ auf „Nach neuer Version suchen“ tippst. Ob heruntergeladen und installiert wird, entscheidest du. Beim Öffnen der Seite „Info“ wird auch die Zahl der Sterne abgefragt. Schaltest du „Automatisch nach Updates suchen“ in den Einstellungen aus, entfallen die tägliche Prüfung und die Abfrage der Sterne.",
       "Mitteilungen: höchstens alle 6 Stunden eine Abfrage nach bekannten Problemen und Neuem zu HyperGO. Dafür gibt es einen eigenen Schalter in den Einstellungen. Solange du ihn nicht änderst, endet mit der Update-Prüfung auch diese Abfrage.",
       "Dateien für die Flyme-Seiten: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch die Klingeltöne für Anrufe (11,9 MB), die Benachrichtigungstöne, das Kontrollzentrum und die Benachrichtigungssymbole (zusammen 2,4 MB) und einige Alive-Hintergründe brauchen Dateien, die nur geladen werden, wenn du es willst. Alles liegt in <a>HyperGO-Extras</a>, du kannst es also auch auf einem anderen Gerät laden und die Datei importieren.",
     ],
