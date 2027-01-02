@@ -1076,6 +1076,10 @@
             "note": "Glissez sur le bord de l’accueil vers une lettre et relâchez sur une icône."
           },
           {
+            "title": "Bord actif",
+            "group": "Index de l’accueil"
+          },
+          {
             "title": "Largeur du bord"
           },
           {
@@ -1150,6 +1154,10 @@
           },
           {
             "title": "Vitesse des animations"
+          },
+          {
+            "title": "Retour haptique",
+            "group": "Style et animations"
           },
           {
             "title": "Autoriser la vibration Flyme pour les autres sonneries",

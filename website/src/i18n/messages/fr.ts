@@ -98,7 +98,7 @@ export const fr: Messages = {
     firstNote: "Notée dans le journal de fonctionnement, avec sa cause",
     second: "Deuxième erreur",
     secondNote:
-      "Seules les erreurs consécutives comptent. Une réussite remet le compteur à zéro",
+      "En 30 secondes, toutes les erreurs comptent. Au-delà, seules les erreurs consécutives",
     third: "Troisième erreur",
     thirdNote:
       "La fonction est désactivée et le système se comporte comme avant",
@@ -236,7 +236,7 @@ export const fr: Messages = {
     ],
     crash: "L’interface système ou une appli plante sans cesse",
     crashAnswer: [
-      "Après trois erreurs de suite, HyperGO désactive la fonction et le système se comporte comme avant. Ce nombre se change dans les paramètres, et l’accueil indique combien de fonctions ont été désactivées.",
+      "Après trois erreurs en 30 secondes ou de suite, HyperGO désactive la fonction et le système se comporte comme avant. Ce nombre se change dans les paramètres, et l’accueil indique combien de fonctions ont été désactivées.",
       "Si l’interface système, une appli ou tout le système plante à répétition, HyperGO s’y met en pause, même après un redémarrage, jusqu’à ce que vous touchiez « Réactiver » dans le journal de fonctionnement.",
       "Si le problème persiste, désactivez la dernière fonction activée, ou désactivez HyperGO dans le gestionnaire LSPosed et redémarrez.",
     ],
@@ -252,7 +252,7 @@ export const fr: Messages = {
     network: "HyperGO se connecte-t-il à Internet ?",
     networkAnswer: [
       "HyperGO ne se connecte que dans les cas suivants, et uniquement à GitHub.",
-      "Mises à jour : une vérification par jour au maximum. C’est vous qui décidez de télécharger et d’installer. L’ouverture de la page « À propos » consulte aussi le nombre d’étoiles. Désactivez la recherche de mises à jour dans les paramètres pour arrêter les deux.",
+      "Mises à jour : une vérification automatique par jour au maximum, et chaque fois que vous touchez « Rechercher une nouvelle version » sur la page « À propos ». C’est vous qui décidez de télécharger et d’installer. L’ouverture de la page « À propos » consulte aussi le nombre d’étoiles. Désactivez « Rechercher les mises à jour automatiquement » dans les paramètres pour arrêter la vérification quotidienne et la lecture du nombre d’étoiles.",
       "Annonces : au plus toutes les 6 heures, pour les problèmes connus et les nouvelles de HyperGO. Elles ont leur propre option dans les paramètres. Tant que vous n’y touchez pas, désactiver la recherche de mises à jour les arrête aussi.",
       "Fichiers des pages Flyme : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Les sonneries d’appel (11,9 Mo), les sons de notification, le centre de contrôle et les icônes de notification (2,4 Mo en tout) et certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés seulement si vous le demandez. Tout se trouve dans <a>HyperGO-Extras</a> : vous pouvez aussi télécharger sur un autre appareil et importer le fichier.",
     ],

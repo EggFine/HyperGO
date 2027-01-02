@@ -1076,6 +1076,10 @@
             "note": "Am Rand des Startbildschirms zum Buchstaben wischen und über dem Symbol loslassen."
           },
           {
+            "title": "Seite",
+            "group": "Startbildschirm-Index"
+          },
+          {
             "title": "Randbreite"
           },
           {
@@ -1150,6 +1154,10 @@
           },
           {
             "title": "Animationstempo"
+          },
+          {
+            "title": "Haptisches Feedback",
+            "group": "Design und Bewegung"
           },
           {
             "title": "Flyme-Vibration für andere Klingeltöne zulassen",

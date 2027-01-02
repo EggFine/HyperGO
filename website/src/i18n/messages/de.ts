@@ -95,7 +95,7 @@ export const de: Messages = {
     firstNote: "Steht mit dem Grund im Laufprotokoll",
     second: "Zweiter Fehler",
     secondNote:
-      "Nur Fehler in Folge zählen. Klappt es einmal, beginnt die Zählung neu",
+      "Innerhalb von 30 Sekunden zählt jeder Fehler, darüber hinaus nur Fehler in Folge",
     third: "Dritter Fehler",
     thirdNote:
       "Die Funktion wird ausgeschaltet, das System verhält sich wie vorher",
@@ -233,7 +233,7 @@ export const de: Messages = {
     ],
     crash: "Die Systemoberfläche oder eine App stürzt immer wieder ab",
     crashAnswer: [
-      "Nach drei Fehlern in Folge schaltet HyperGO eine Funktion aus und das System verhält sich wie vorher. Die Zahl lässt sich in den Einstellungen ändern. Auf der Startseite steht, wie viele Funktionen ausgeschaltet wurden.",
+      "Nach drei Fehlern innerhalb von 30 Sekunden oder in Folge schaltet HyperGO eine Funktion aus und das System verhält sich wie vorher. Die Zahl lässt sich in den Einstellungen ändern. Auf der Startseite steht, wie viele Funktionen ausgeschaltet wurden.",
       "Stürzen Systemoberfläche, eine App oder das ganze System wiederholt ab, pausiert HyperGO dort, auch nach einem Neustart, bis du im Laufprotokoll auf „Wieder zulassen“ tippst.",
       "Wenn es dann immer noch nicht stimmt, schalte die zuletzt aktivierte Funktion aus oder deaktiviere HyperGO im LSPosed-Manager und starte neu.",
     ],
@@ -250,7 +250,7 @@ export const de: Messages = {
     network: "Geht HyperGO ins Internet?",
     networkAnswer: [
       "HyperGO geht nur in diesen Fällen online, und nur zu GitHub.",
-      "Updates: höchstens eine Prüfung am Tag. Ob heruntergeladen und installiert wird, entscheidest du. Beim Öffnen der Seite „Info“ wird auch die Zahl der Sterne abgefragt. Schaltest du die Update-Prüfung in den Einstellungen aus, entfällt beides.",
+      "Updates: höchstens eine automatische Prüfung am Tag, und wenn du auf der Seite „Info“ auf „Nach neuer Version suchen“ tippst. Ob heruntergeladen und installiert wird, entscheidest du. Beim Öffnen der Seite „Info“ wird auch die Zahl der Sterne abgefragt. Schaltest du „Automatisch nach Updates suchen“ in den Einstellungen aus, entfallen die tägliche Prüfung und die Abfrage der Sterne.",
       "Mitteilungen: höchstens alle 6 Stunden eine Abfrage nach bekannten Problemen und Neuem zu HyperGO. Dafür gibt es einen eigenen Schalter in den Einstellungen. Solange du ihn nicht änderst, endet mit der Update-Prüfung auch diese Abfrage.",
       "Dateien für die Flyme-Seiten: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch die Klingeltöne für Anrufe (11,9 MB), die Benachrichtigungstöne, das Kontrollzentrum und die Benachrichtigungssymbole (zusammen 2,4 MB) und einige Alive-Hintergründe brauchen Dateien, die nur geladen werden, wenn du es willst. Alles liegt in <a>HyperGO-Extras</a>, du kannst es also auch auf einem anderen Gerät laden und die Datei importieren.",
     ],

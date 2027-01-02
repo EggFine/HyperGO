@@ -159,14 +159,23 @@ blocks.forEach((block, i) => {
   )
   if (kind !== "statusBar" && scope && !page.scopes.includes(scope))
     page.scopes.push(scope)
-  const group = rest.match(/R\.string\.(\w+)/)?.[1]
+  const usualGroup = rest.match(/R\.string\.(\w+)/)?.[1]
   const note = (title: string) =>
     [`${title}_summary`, `${title}_hint`].find(
       (one) => usual.has(one) && !usual.get(one)!.includes("%")
     )
-  for (const [, title, trigger] of body.matchAll(
-    /\b(?:switch|entry|choice|text|weight)\(\s*R\.string\.(\w+)|\bKeyTrigger\.([A-Z_]+)/g
-  )) {
+  const found = [
+    ...body.matchAll(
+      /\b(?:switch|entry|choice|text|weight)\(\s*R\.string\.(\w+)|\bKeyTrigger\.([A-Z_]+)/g
+    ),
+  ]
+  for (const [at, { 1: title, 2: trigger, index }] of found.entries()) {
+    // A setting can be in another group than the rest of its block.
+    const group =
+      body
+        .slice(index, found[at + 1]?.index)
+        .split("within(")[0]
+        .match(/\bgroup = R\.string\.(\w+)\)/)?.[1] ?? usualGroup
     if (trigger) {
       const name = triggers.get(trigger)
       if (!name) throw Error(`no name for ${trigger}`)

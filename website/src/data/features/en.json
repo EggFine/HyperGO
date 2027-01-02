@@ -1076,6 +1076,10 @@
             "note": "Slide along a home screen edge to a letter, then release on an icon."
           },
           {
+            "title": "Trigger side",
+            "group": "Home screen index"
+          },
+          {
             "title": "Edge width"
           },
           {
@@ -1150,6 +1154,10 @@
           },
           {
             "title": "Animation speed"
+          },
+          {
+            "title": "Haptic feedback",
+            "group": "Appearance and motion"
           },
           {
             "title": "Allow Flyme vibration for other ringtones",
